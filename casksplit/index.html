@@ -1,29 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>CaskSplit — Barrel Pick Cost Calculator &amp; Split Ledger for Whisky Clubs</title>
-<meta name="description" content="Work out the true cost per bottle of a bourbon barrel pick or a Scotch cask share, split it across your group without arguments, and compare bottling against selling the cask. Free browser calculator plus a $19 Excel &amp; Google Sheets workbook." />
-<meta name="robots" content="index,follow" />
-<link rel="canonical" href="https://jinki86.github.io/casksplit/" />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="CaskSplit" />
-<meta property="og:title" content="CaskSplit — Split the barrel. Not the spreadsheet." />
-<meta property="og:description" content="The true cost per bottle of a barrel pick or cask share — and a split your group can't argue with." />
-<meta property="og:url" content="https://jinki86.github.io/casksplit/" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#100d0b" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaskSplit — free barrel pick and cask share calculator</title>
+<meta name="description" content="Work out the true cost per bottle of a bourbon barrel pick or a Scotch cask share, split it across your group to the last bottle, and check whether bottling beats selling the cask whole. Free, in your browser, no account.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://jinki86.github.io/casksplit/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CaskSplit — free barrel pick and cask share calculator">
+<meta property="og:description" content="True cost per bottle, member split, and a break-even check — free in your browser.">
+<meta property="og:url" content="https://jinki86.github.io/casksplit/">
+<meta name="theme-color" content="#141110">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "CaskSplit Pro Workbook",
-  "description": "Excel and Google Sheets workbook that calculates the true cost per bottle of a bourbon barrel pick or whisky cask share, splits it across members, and compares bottling against selling the cask whole.",
-  "brand": { "@type": "Brand", "name": "CaskSplit" },
-  "offers": [
-    { "@type": "Offer", "name": "Free calculator", "price": "0.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
-  ]
+  "@type": "WebApplication",
+  "name": "CaskSplit",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any browser",
+  "description": "A free calculator for the true cost per bottle of a barrel pick or cask share, and the split of that cost across a group.",
+  "url": "https://jinki86.github.io/casksplit/",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
 <style>
@@ -166,78 +164,36 @@
 
 <nav>
   <div class="wrap nav-in">
-    <a class="logo" href="index.html">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="M10 5h12c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-1v14c0 1.1-.9 2-2 2h-6c-1.1 0-2-.9-2-2V11H10c-1.1 0-2-.9-2-2V7c0-1.1.9-2 2-2Z" stroke="#e6a95c" stroke-width="1.6"/>
-        <path d="M12 11h8M12 17h8M12 23h8" stroke="#e6a95c" stroke-width="1.2" opacity=".5"/>
-      </svg>
-      CaskSplit
-    </a>
-    <div class="nav-sp"></div>
+    <div class="logo">CaskSplit</div>
+    <span class="nav-sp"></span>
     <div class="nav-links">
       <a href="#how">How it works</a>
-      <a href="#pricing">Pricing</a>
+      <a href="#what">What it does</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a class="btn btn-ghost" href="tool.html" data-ga="try-nav">Free calculator</a>
+    <a class="btn btn-primary" href="tool.html">Open the calculator</a>
   </div>
 </nav>
 
 <header class="hero wrap">
-  <div class="hero-grid">
-    <div>
-      <span class="eyebrow">For barrel picks &amp; cask shares</span>
-      <h1>Split the barrel. <em>Not the spreadsheet.</em></h1>
-      <p class="lede">A private barrel yields 150–240 bottles — not always the number you agreed on. CaskSplit tells you what each bottle really costs, splits it across your group to the last bottle, and shows whether bottling a cask beats selling it whole.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary btn-lg" href="tool.html" data-ga="cta-hero">Open the free calculator</a>
-        <a class="btn btn-ghost btn-lg" href="#how" data-ga="how-hero">See how the split works</a>
-      </div>
-      <div class="badge-row">
-        <span>Runs in your browser</span>
-        <span>Free, no account</span>
-        <span>Nothing sent to a server</span>
-      </div>
-    </div>
-
-    <div class="shot" aria-hidden="true">
-      <div class="shot-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-      <div class="shot-body">
-        <div class="shot-h"><span>Barrel pick · 53 gal · 6 yr</span><span>USD</span></div>
-        <div class="shot-kpi">
-          <div><div class="k">Cost / bottle</div><div class="v">$42.58</div></div>
-          <div><div class="k">Bottles out</div><div class="v">261</div></div>
-          <div><div class="k">Allocated</div><div class="v">261</div></div>
-        </div>
-        <div class="shot-row"><span>Barrel, freight &amp; fees</span><b>$9,250.00</b></div>
-        <div class="shot-row"><span>Bottling, glass, labels</span><b>$1,305.00</b></div>
-        <div class="shot-row"><span>Excise &amp; state tax</span><b>$558.54</b></div>
-        <div class="shot-row"><span>Member price (8% buffer)</span><b>$45.99</b></div>
-        <div class="shot-foot"><span>●</span> Every bottle allocated · $0 exposure</div>
-      </div>
-    </div>
+  <span class="eyebrow">For barrel picks &amp; cask shares</span>
+  <h1>Split the barrel. <em>Not the spreadsheet.</em></h1>
+  <p class="lede">A private barrel yields 150&#8211;240 bottles &#8212; not always the number you agreed on. CaskSplit works out what each bottle really costs, splits it across your group to the last bottle, and shows whether bottling a cask beats selling it whole.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary btn-lg" href="tool.html">Open the free calculator</a>
+    <a class="btn btn-ghost btn-lg" href="#how">See how the split works</a>
+  </div>
+  <div class="badge-row">
+    <span>Runs in your browser</span>
+    <span>Free, no account</span>
+    <span>Nothing sent to a server</span>
   </div>
 </header>
-
-<section class="alt">
-  <div class="wrap">
-    <h2 class="sec">The money argument starts the day the yield comes in low</h2>
-    <p class="sec-lede">Six people agree on a barrel. It comes back with 214 bottles instead of 240. Now somebody has to tell five friends they get four fewer bottles, work out who pays the shortfall, and chase money that was never collected. That is the job CaskSplit does in a minute.</p>
-    <div class="pains">
-      <div class="pain"><span class="x">✕</span><p>Bottle counts that don't divide evenly, and a spreadsheet that assumes they do.</p></div>
-      <div class="pain"><span class="y">✓</span><p>A split that always adds up: allocate the real yield, remainder to the first rows, one click.</p></div>
-      <div class="pain"><span class="x">✕</span><p>“Cost per bottle” that quietly ignores bottling, labels, excise, freight and the pick trip.</p></div>
-      <div class="pain"><span class="y">✓</span><p>Every cost loaded onto the bottles that actually come out — so the number is the number.</p></div>
-      <div class="pain"><span class="x">✕</span><p>Deposits tracked in a group chat, and a treasurer who becomes the bad guy.</p></div>
-      <div class="pain"><span class="y">✓</span><p>Paid, owes, balance — per member, exportable, printable, ready to paste into the chat.</p></div>
-    </div>
-  </div>
-</section>
 
 <section id="how">
   <div class="wrap">
     <h2 class="sec">Three numbers in, a split out</h2>
-    <p class="sec-lede">No account, no upload, no formulas to break. Use the free calculator in your browser, or take the workbook and keep the record for years.</p>
+    <p class="sec-lede">No account, no upload, no formulas to break. Everything happens in your browser, and the record you keep is the summary you copy out.</p>
     <div class="steps">
       <div class="step">
         <h3>Enter the barrel or cask</h3>
@@ -245,7 +201,7 @@
       </div>
       <div class="step">
         <h3>Add what it costs</h3>
-        <p>Barrel price, bottling, glass and labels, excise, freight — or for a cask: storage, insurance, regauge, duty and VAT, transport.</p>
+        <p>Barrel price, bottling, glass and labels, excise, freight &#8212; or for a cask: storage, insurance, regauge, duty and VAT, transport.</p>
       </div>
       <div class="step">
         <h3>Split it and collect</h3>
@@ -255,80 +211,51 @@
   </div>
 </section>
 
-<section class="alt">
+<section class="alt" id="what">
   <div class="wrap">
-    <h2 class="sec">Two tools, one job</h2>
-    <p class="sec-lede">The calculator is free and stays free — it is the fastest way to answer “what will this cost us a bottle?”. The workbook is what you hand the club when someone asks for the accounts.</p>
+    <h2 class="sec">What the calculator does</h2>
+    <p class="sec-lede">One page, two modes, and a member ledger &#8212; built from the arithmetic a pick actually needs.</p>
     <div class="cards">
       <div class="card">
-        <div class="num">FREE</div>
-        <h3>The browser calculator</h3>
-        <p>Barrel pick and cask share modes, live cost per bottle, even split across members, shareable link. Nothing leaves your browser, nothing to install.</p>
+        <div class="num">BARREL</div>
+        <h3>Barrel pick mode</h3>
+        <p>From a 53-gallon bourbon barrel: angel's share, proofing water to bottling strength, cost per bottle, and what each member owes for the bottles they claimed.</p>
       </div>
       <div class="card">
-        <div class="num">PRO · $19</div>
-        <h3>The Excel + Sheets workbook</h3>
-        <p>Filled and blank versions for both modes, member ledger to 60 rows, deposits and balances, comps check, printable member statements, and a start-here guide.</p>
+        <div class="num">CASK</div>
+        <h3>Cask share mode</h3>
+        <p>From a cask: storage, insurance, regauge and duty, bottling at cask strength or below, plus a warning when the strength would drop under 40% ABV.</p>
       </div>
       <div class="card">
-        <div class="num">CLUB · $29</div>
-        <h3>For the whole club</h3>
-        <p>Everything in Pro, licensed for up to five organizers, plus a multi-barrel year planner so the club can see every pick at once instead of one file per barrel.</p>
+        <div class="num">SPLIT</div>
+        <h3>Member split</h3>
+        <p>Bottles or shares per member, deposits already paid, balance owed, and a printable statement per member. Copy the summary straight into the group chat.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section id="pricing">
-  <div class="wrap">
-    <h2 class="sec">Free, and that is the whole price</h2>
-    <p class="sec-lede">The calculator is free and stays free. No account, no email address, no payment, no per-bottle fee. Everything you type stays in this browser.</p>
-    <div class="prices" style="grid-template-columns:minmax(0,460px)">
-      <div class="price feature">
-        <div class="tag">Free</div>
-        <h3>The calculator</h3>
-        <div class="amt">$0</div>
-        <ul>
-          <li>Barrel pick mode</li>
-          <li>Cask share mode</li>
-          <li>Member split &amp; balances</li>
-          <li>Shareable link</li>
-          <li>No signup, nothing stored on a server</li>
-        </ul>
-        <a class="btn btn-primary" href="tool.html" data-ga="free">Open the calculator</a>
-        <div class="fine">Free forever</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="alt" id="faq">
+<section id="faq">
   <div class="wrap faq">
-    <h2 class="sec">Questions people actually ask</h2>
-    <details class="q"><summary>How accurate is the bottle count?</summary>
-      <p>As accurate as the numbers you put in. Volume at dumping is the barrel size less the angel's share, and proofing adds water. If your distillery or broker gives you the gallons at dumping, enter that instead and the estimate is skipped. Real yields also depend on the rickhouse floor, char absorption and the quote's own bottle count — treat the tool as a plan and the quote as the fact.</p></details>
-    <details class="q"><summary>Is this another spreadsheet I'll have to rebuild?</summary>
-      <p>No. The workbook arrives filled with a worked example and a blank copy, with every formula locked and labelled. You edit the white input cells; everything else recalculates. Google Sheets users get a one-click "make my copy" link inside the start-here guide.</p></details>
-    <details class="q"><summary>What if the yield comes in low after people have paid?</summary>
-      <p>That is the case the tool is built for. Change the bottle count, press even split, and every member's allocation and balance moves with it. Members who overpaid show a credit, members short show what they owe, and the club sees exactly who is covering the open bottles.</p></details>
-    <details class="q"><summary>Does the cask mode handle UK duty and VAT?</summary>
-      <p>Yes — duty is charged on litres of pure alcohol (which dilution does not change), then VAT, bottling, dry goods, transport and holding costs are added to give a cost per bottle and a break-even price. It also warns you when the cask's strength would fall below 40% ABV, where it can no longer be sold as Scotch whisky. Rates are editable because they change.</p></details>
-    <details class="q"><summary>Do I need Excel?</summary>
-      <p>No. The workbook comes as an .xlsx that opens in Excel, Numbers or LibreOffice, plus a Google Sheets copy. Everything works in a browser tab on a phone if you need it at the pick.</p></details>
-    <details class="q"><summary>Is this financial or investment advice?</summary>
-      <p>No. CaskSplit is a calculator: it does the arithmetic on numbers you supply. It is not a valuation, not investment, tax or legal advice, and it does not tell you what a cask is worth. Cask investment is unregulated in the UK and returns are not guaranteed — verify every rate and fee against your own quote.</p></details>
-    <details class="q"><summary>What is the refund policy?</summary>
-      <p>Nothing to refund — the calculator is free and there is no purchase. If a number looks wrong, email us and we will check the maths with you.</p></details>
-    <details class="q"><summary>Can I use it for a shop or a distillery programme?</summary>
-      <p>Yes — it is a calculator, not a licensed product, so use it for any group. For a distillery running private-cask programmes at scale, get in touch; we would rather hear what the numbers need than guess.</p></details>
+    <h2 class="sec">Questions</h2>
+    <details class="q"><summary>Is it really free?</summary>
+      <p>Yes. No account, no email address, no payment, no per-bottle fee, no upsell. The calculator is the whole product.</p></details>
+    <details class="q"><summary>Where does my data go?</summary>
+      <p>Nowhere. The page is a single static file; the numbers you type stay in your browser and are not sent to any server. No analytics and no cookies are set by this page.</p></details>
+    <details class="q"><summary>How accurate is it?</summary>
+      <p>As accurate as the numbers you put in. Volume at dumping is the barrel size less the angel's share, and proofing adds water. If your distillery or broker gives you the gallons at dumping, enter those instead and the estimate is skipped. Real yields also depend on the rickhouse floor, char absorption and the quote's own bottle count &#8212; treat the tool as a plan and the quote as the fact.</p></details>
+    <details class="q"><summary>Does it tell me whether a cask is worth buying?</summary>
+      <p>No. It does arithmetic on the numbers you supply. It is not a valuation, not financial, tax or legal advice, and it does not know whether a cask will be worth more later. Cask investment is unregulated in the UK and returns are not guaranteed.</p></details>
+    <details class="q"><summary>Do I need to install anything?</summary>
+      <p>No. It runs in any current browser, works on a phone, and you only need the internet once to load the page.</p></details>
   </div>
 </section>
 
 <section class="final wrap">
   <h2>The next pick doesn't have to end in a spreadsheet</h2>
-  <p>Open the calculator, put in the numbers from your quote, and see the cost per bottle and what every member owes — before anyone puts money in.</p>
+  <p>Open the calculator, put in the numbers from your quote, and see the cost per bottle and what every member owes &#8212; before anyone puts money in.</p>
   <div class="cta-row" style="justify-content:center">
-    <a class="btn btn-primary btn-lg" href="tool.html" data-ga="cta-final">Open the free calculator</a>
+    <a class="btn btn-primary btn-lg" href="tool.html">Open the free calculator</a>
   </div>
 </section>
 
@@ -341,67 +268,17 @@
       </div>
       <div class="ft-links">
         <a href="tool.html">Free calculator</a>
-        <a href="#pricing">Pricing</a>
-        <a href="legal/terms.html">Terms</a>
-        <a href="legal/privacy.html">Privacy</a>
+        <a href="https://jinki86.github.io/">Other free tools</a>
         <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a>
       </div>
     </div>
     <div class="legal-line">
-      © <span id="yr">2026</span> CaskSplit · Sole proprietor: Jingi Ma, Seoul, Republic of Korea · mistama86@gmail.com<br>
-      Payments are processed by our Merchant of Record. CaskSplit is a calculation tool for numbers you supply; it is not a valuation and not financial, investment, tax or legal advice. Alcohol is regulated — check the rules where you live before buying, selling or shipping spirits.
+      &copy; <span id="yr">2026</span> CaskSplit &middot; Jingi Ma, Seoul, Republic of Korea &middot; mistama86@gmail.com<br>
+      CaskSplit is a free calculation tool for numbers you supply. It is not a valuation and not financial, investment, tax or legal advice. Alcohol is regulated &#8212; check the rules where you live before buying, selling or shipping spirits.
     </div>
   </div>
 </footer>
 
-<!-- SETUP: paste the live product URLs into CHECKOUT below before launch (see README-launch.md).
-     While they are "not-configured", the buy buttons open the notice below instead of a dead link. -->
-<div class="modal" id="modal">
-  <div class="modal-card">
-    <h3>Checkout opens shortly</h3>
-    <p>We are switching on card payments. Email <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a> with the tier you want and we will send you a payment link and the workbook straight away.</p>
-    <button class="btn btn-primary" onclick="document.getElementById('modal').classList.remove('show')">Close</button>
-  </div>
-</div>
-
-<script>
-/* ------------------------------------------------------------------
-   CHECKOUT CONFIG — paste your payment links here.
-   Creem:  https://creem.io/payment/prod_XXXXXXXX   (or your own success page)
-   Paddle: the checkout link Paddle gives you for the product, e.g.
-           https://pay.paddle.io/... or a Paddle.js overlay call.
-   A link ending in "not-configured" opens the setup notice instead.
-------------------------------------------------------------------- */
-const CHECKOUT = {
-  pro:  "not-configured",
-  club: "not-configured"
-};
-
-document.getElementById("yr").textContent = new Date().getFullYear();
-
-document.querySelectorAll("[data-checkout]").forEach(function (btn) {
-  btn.addEventListener("click", function () {
-    var key = btn.dataset.checkout;
-    var url = CHECKOUT[key];
-    if (!url || url === "not-configured") {
-      document.getElementById("modal").classList.add("show");
-      return;
-    }
-    window.location.href = url;
-  });
-});
-
-document.getElementById("modal").addEventListener("click", function (e) {
-  if (e.target === this) this.classList.remove("show");
-});
-
-/* light, cookie-free click counting in the URL hash (no analytics script needed) */
-document.querySelectorAll("[data-ga]").forEach(function (el) {
-  el.addEventListener("click", function () {
-    var tag = el.dataset.ga;
-    history.replaceState(null, "", "#click=" + tag);
-  });
-});
-</script>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
 </body>
 </html>
