@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoneyFlow Pro — Paycheck, subscription leak and debt payoff in one workbook</title>
+<meta name="description" content="A single Excel and Google Sheets workbook that turns the subscriptions you forgot about into extra debt payments — and shows the month you become free. $19, one-time. Free browser calculator included.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://jinki86.github.io/moneyflow/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MoneyFlow">
+<meta property="og:title" content="MoneyFlow Pro — find the leak, feed the payoff">
+<meta property="og:description" content="Your subscriptions are already paying off your debt. You just haven't told them yet. One workbook: paycheck allocator, subscription audit, snowball vs avalanche, annual dashboard.">
+<meta property="og:url" content="https://jinki86.github.io/moneyflow/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F766E">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "MoneyFlow Pro Workbook",
+  "description": "Excel and Google Sheets workbook with a paycheck allocator, subscription audit, snowball and avalanche debt payoff simulator, annual dashboard and net worth tracker. Formula-only, no macros, works in Excel, Google Sheets, Numbers and LibreOffice.",
+  "brand": { "@type": "Brand", "name": "MoneyFlow" },
+  "offers": [
+    { "@type": "Offer", "name": "MoneyFlow Pro", "price": "19.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#FBFAF6; --card:#FFFFFF; --line:#E6E2D8; --line2:#D6D1C4;
+    --ink:#12211C; --ink2:#33463F; --muted:#6B7B74;
+    --green:#0F766E; --green-d:#0B5A54; --green-l:#ECFDF5;
+    --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  a{color:var(--green-d)}
+  h1,h2,h3{letter-spacing:-.02em;line-height:1.18;margin:0}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,5.4vw,58px)}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(26px,3.4vw,36px)}
+  h3{font-size:19px;font-weight:700}
+  p{margin:0 0 14px}
+  nav{position:sticky;top:0;z-index:50;background:rgba(251,250,246,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:20px;height:64px}
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em}
+  .logo .mark{width:22px;height:22px;border-radius:6px;background:var(--green);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:900}
+  .nav-sp{flex:1}
+  .nav-links{display:flex;gap:20px;font-size:14.5px}
+  .nav-links a{color:var(--ink2);text-decoration:none}
+  .nav-links a:hover{color:var(--green-d)}
+  @media(max-width:820px){.nav-links{display:none}}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:#fff;color:var(--ink);
+    border-radius:11px;padding:12px 18px;font:inherit;font-weight:700;font-size:15.5px;text-decoration:none;cursor:pointer}
+  .btn:hover{border-color:#BDB7A7;background:#FDFCF9}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-d);border-color:var(--green-d)}
+  .btn.sm{padding:9px 14px;font-size:14px;border-radius:9px}
+  header.hero{padding:56px 0 20px}
+  .eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+  .lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink2);max-width:62ch;margin:18px 0 26px}
+  .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 14px}
+  .trust{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+  .trust b{color:var(--ink2)}
+  section{padding:44px 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:none}
+  .kicker{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:820px){.g2,.g3{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card h3{margin-bottom:6px}
+  .card p{font-size:15.5px;color:var(--ink2);margin-bottom:0}
+  .chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center}
+  @media(max-width:820px){.chain{grid-template-columns:1fr}}
+  .chain .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+  .chain .step .n{width:26px;height:26px;border-radius:50%;background:var(--green-l);color:var(--green-d);
+    display:grid;place-items:center;font-weight:900;font-size:13px;margin-bottom:10px}
+  .chain .step h3{font-size:16.5px;margin-bottom:4px}
+  .chain .step p{font-size:14px;margin:0;color:var(--ink2)}
+  .chain .arrow{font-size:22px;color:var(--green);text-align:center;font-weight:700}
+  @media(max-width:820px){.chain .arrow{transform:rotate(90deg)}}
+  .example{background:var(--green-l);border:1px solid #BBF7D0;border-radius:16px;padding:22px}
+  table.t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+  table.t th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--line2);padding:0 8px 8px;font-weight:800}
+  table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
+  table.t td.num,table.t th.num{text-align:right}
+  table.t tr:last-child td{border-bottom:none}
+  table.t .win{font-weight:800;color:var(--green-d)}
+  .sheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  @media(max-width:820px){.sheets{grid-template-columns:1fr}}
+  .sheet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .sheet .h{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .sheet .h b{font-size:16px}
+  .sheet .h span{font-size:12px;color:var(--muted);font-family:var(--mono)}
+  .sheet p{font-size:14.5px;margin:0;color:var(--ink2)}
+  .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media(max-width:820px){.price-grid{grid-template-columns:1fr}}
+  .price{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+  .price.best{border:2px solid var(--green);box-shadow:0 12px 34px -18px rgba(15,118,110,.5)}
+  .price .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--green-l);color:var(--green-d);border-radius:999px;padding:4px 10px;margin-bottom:10px}
+  .price .amt{font-family:var(--serif);font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}
+  .price .amt small{font-family:var(--sans);font-size:14px;color:var(--muted);font-weight:600;letter-spacing:0}
+  .price ul{list-style:none;padding:0;margin:16px 0 20px;font-size:15px}
+  .price li{padding:6px 0 6px 26px;position:relative;color:var(--ink2)}
+  .price li:before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:900}
+  .price li.no{color:var(--muted)}
+  .price li.no:before{content:"—";color:var(--line2)}
+  .note{font-size:13.5px;color:var(--muted)}
+  .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .badge{font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--ink2)}
+  .compare td:first-child{color:var(--ink2)}
+  .compare .no{color:var(--muted)}
+  details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700;font-size:16px}
+  details p{margin:12px 0 0;font-size:15.5px;color:var(--ink2)}
+  .callout{background:var(--amber-l);border:1px solid #FDE68A;border-radius:14px;padding:18px 20px;font-size:15.5px;color:#7C2D12}
+  .callout b{color:#7C2D12}
+  footer{border-top:1px solid var(--line);padding:34px 0 60px;font-size:13.5px;color:var(--muted)}
+  footer a{color:var(--ink2)}
+  .flinks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+  .modal{position:fixed;inset:0;background:rgba(18,33,28,.5);display:none;place-items:center;padding:20px;z-index:100}
+  .modal.show{display:grid}
+  .modal-card{background:#fff;border-radius:16px;padding:26px;max-width:440px}
+  .modal-card h3{margin-bottom:8px}
+  .modal-card p{font-size:15px;color:var(--ink2)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#" style="text-decoration:none;color:inherit"><span class="mark">M</span> MoneyFlow</a>
+    <span class="nav-sp"></span>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#inside">What's inside</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+      <a href="tool.html">Free calculator</a>
+    </div>
+    <a class="btn sm primary" href="#pricing">Get it — $19</a>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="eyebrow">Excel · Google Sheets · Numbers · LibreOffice</div>
+  <h1>Your subscriptions are already paying off your debt.<br>You just haven't told them yet.</h1>
+  <p class="lede">MoneyFlow Pro is one workbook where the money you stop wasting on forgotten subscriptions goes straight onto
+    your smallest debt — and you watch the payoff date move. Seven sheets, no macros, no login, no bank connection.
+    The calculator is free to try first.</p>
+  <div class="hero-cta">
+    <a class="btn primary" href="tool.html">Open the free calculator</a>
+    <a class="btn" href="#pricing">Read what you get</a>
+  </div>
+  <div class="trust">
+    <span><b>$19</b> one payment</span>
+    <span><b>Instant</b> download</span>
+    <span><b>30-day</b> refund, no questions</span>
+    <span><b>No</b> subscription</span>
+  </div>
+</header>
+
+<section id="how">
+  <div class="wrap">
+    <div class="kicker">The one idea</div>
+    <h2>Most budget sheets give you three tabs that never speak to each other.</h2>
+    <p style="max-width:66ch;margin-top:12px">So you audit your subscriptions, feel bad, cancel one, and the debt number sits
+      exactly where it was. In MoneyFlow the sheets are wired together: what you cut on the audit page becomes the extra
+      payment on the debt page, and the annual dashboard shows the month you become free.</p>
+
+    <div class="chain" style="margin-top:26px">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Subscription Audit</h3>
+        <p>Every recurring charge, with the yearly total up front — the number nobody advertises to you. Mark each one Keep, Reduce or Cancel.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Debt Snowball Tracker</h3>
+        <p>That recovered money is added to your payment automatically. Sixty months of interest, two methods, simulated side by side.</p>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Annual Dashboard</h3>
+        <p>Twelve months on one screen: income, outflow, savings rate, projected balance, and the date it all ends.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="example">
+  <div class="wrap">
+    <div class="kicker">The same numbers, worked through</div>
+    <h2>What the chain is worth on a real household</h2>
+    <p style="max-width:66ch;margin-top:12px">The sample file that ships with the workbook — a person paid every two weeks, $26,310 of
+      debt across four accounts, and $2,549.92 a year of subscriptions. Nothing below is a promise about your life; it is what
+      the workbook computed from those inputs.</p>
+
+    <div class="example" style="margin-top:22px">
+      <div class="grid g2" style="gap:22px;align-items:start">
+        <div>
+          <table class="t">
+            <thead><tr><th>Plan</th><th class="num">To debt / month</th><th class="num">Debt-free in</th><th class="num">Interest</th></tr></thead>
+            <tbody>
+              <tr><td>Minimum payments only</td><td class="num">$578</td><td class="num">still not free after 5 years</td><td class="num">$7,845 over 5 years</td></tr>
+              <tr><td>Minimums + $150 of your own</td><td class="num">$728</td><td class="num">44 months</td><td class="num">$4,659.56</td></tr>
+              <tr><td class="win">…plus the subscription cuts</td><td class="num win">$840.45</td><td class="num win">37 months</td><td class="num win">$3,771.67</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <p style="font-size:16px"><b>Seven months and $888 of interest</b> — bought with money the household was already spending,
+            on things it had forgotten it owned. That is the entire product argument.</p>
+          <p style="font-size:16px;margin-bottom:0">And the snowball-versus-avalanche argument? On these numbers the avalanche saves
+            <b>$79.71</b> and finishes the same month. The workbook prints that number so you can stop debating the method and
+            start paying.</p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">Both figures are recalculated by a formula engine every time the file changes. The free
+      calculator on this site runs the same engine — you can type the sample household in and check it yourself.</p>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <div class="kicker">What's inside</div>
+    <h2>Seven sheets, 5,000 formulas, zero macros</h2>
+    <p style="max-width:66ch;margin-top:12px">One .xlsx file. Yellow cells are yours; everything else calculates. No add-ons, no
+      XLOOKUP, no scripts — so it opens the same in Excel 2016+, Google Sheets, Numbers and LibreOffice.</p>
+    <div class="sheets" style="margin-top:24px">
+      <div class="sheet"><div class="h"><b>Read Me</b><span>sheet 1</span></div><p>The chain explained, the ten-minute setup, the colour legend.</p></div>
+      <div class="sheet"><div class="h"><b>Setup &amp; Currency</b><span>sheet 2</span></div><p>Pay frequency, take-home per paycheck, your split, the month your plan starts. Any currency.</p></div>
+      <div class="sheet"><div class="h"><b>Paycheck Allocator</b><span>sheet 3</span></div><p>22 categories planned per paycheck, targets per bucket, and your real split next to the one you chose.</p></div>
+      <div class="sheet"><div class="h"><b>Subscription Audit</b><span>sheet 4</span></div><p>30 rows, yearly and monthly totals, decisions, and what you can recover — with typical prices for reference.</p></div>
+      <div class="sheet"><div class="h"><b>Debt Snowball Tracker</b><span>sheet 5</span></div><p>Eight accounts, both methods simulated month by month for 60 months, payoff dates and interest compared.</p></div>
+      <div class="sheet"><div class="h"><b>Annual Dashboard</b><span>sheet 6</span></div><p>Twelve months: income, essentials, lifestyle, savings, debt balance, net worth, savings rate.</p></div>
+      <div class="sheet"><div class="h"><b>Net Worth</b><span>sheet 7</span></div><p>What you own minus what you owe, with a 12-month trend you fill in once a month.</p></div>
+      <div class="sheet"><div class="h"><b>Example copy</b><span>second file</span></div><p>The same workbook filled with a fictional household, so you can see every number working before you type.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">Honestly compared</div>
+    <h2>What you would otherwise be buying</h2>
+    <p style="max-width:66ch;margin-top:12px">Budget spreadsheets on Etsy and Gumroad mostly cost $7–$20. They are not bad — many are
+      prettier than this one. Here is the difference that made us build another one.</p>
+    <div class="card" style="margin-top:22px;overflow-x:auto">
+      <table class="t compare">
+        <thead><tr><th style="width:46%">&nbsp;</th><th style="width:27%">A typical budget template</th><th style="width:27%">MoneyFlow Pro</th></tr></thead>
+        <tbody>
+          <tr><td>The three tools exist</td><td>Usually yes, as separate tabs</td><td class="win">Yes, and wired together</td></tr>
+          <tr><td>What you cut reaches what you owe</td><td class="no">You retype it</td><td class="win">One formula, automatic</td></tr>
+          <tr><td>Shows the date, not just the total</td><td class="no">Sometimes</td><td class="win">Payoff month for both methods</td></tr>
+          <tr><td>Tells you your real split</td><td class="no">Shows the plan only</td><td class="win">Plan vs reality, side by side</td></tr>
+          <tr><td>Works outside Excel</td><td class="no">Often Excel-only functions</td><td class="win">Sheets, Numbers, LibreOffice, no macros</td></tr>
+          <tr><td>Try before paying</td><td class="no">Screenshots</td><td class="win">A working calculator with the same engine</td></tr>
+          <tr><td>Any currency</td><td class="no">Usually USD formats</td><td class="win">Type your code and symbol in Setup</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">What it won't do</div>
+    <h2>The limits, before you pay</h2>
+    <div class="grid g3" style="margin-top:22px">
+      <div class="card"><h3>It won't connect to your bank</h3><p>You type the numbers. That is why there is no login, no password and no server — and why nothing can leak.</p></div>
+      <div class="card"><h3>It won't do your taxes</h3><p>Interest is estimated from the APR you type. Your lender's statement will differ by cents. It is a planning tool, not advice.</p></div>
+      <div class="card"><h3>It won't fix a low income</h3><p>If essentials eat 80% of take-home, the sheet will say so plainly rather than pretend a 50/30/20 split applies to you.</p></div>
+    </div>
+    <div class="callout" style="margin-top:20px">
+      <b>No testimonials on this page, because nobody has bought it yet.</b> It went on sale this month. What we can offer instead is
+      proof you can check: the free calculator is the same engine, and if the workbook ever tells you two different numbers for the same
+      input, that is a refund.
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="kicker">Pricing</div>
+    <h2>One price. One-time.</h2>
+    <p style="max-width:66ch;margin-top:12px">Prices in US dollars. Any sales tax or VAT for your country is calculated and shown at
+      checkout, before you pay.</p>
+    <div class="price-grid" style="margin-top:24px;grid-template-columns:minmax(0,420px)">
+      <div class="price best">
+        <div class="tag">MoneyFlow Pro</div>
+        <div class="amt">$19 <small>one payment</small></div>
+        <ul>
+          <li>MoneyFlow Pro workbook — 7 sheets</li>
+          <li><b>Print pack</b> — the one-page plan, the fridge checklist, the debt payoff tracker</li>
+          <li>Example-filled copy of the same file</li>
+          <li>Opens in Excel, Google Sheets, Numbers, LibreOffice</li>
+          <li>No macros, no login, no bank connection</li>
+          <li>30-day refund, no questions</li>
+        </ul>
+        <a class="btn primary" href="#" data-checkout="complete" style="width:100%;justify-content:center">Get MoneyFlow Pro — $19</a>
+        <p class="note" style="margin:12px 0 0">Delivered instantly. Checkout and receipts are handled by Gumroad, our merchant of record.</p>
+      </div>
+    </div>
+    <div class="badge-row">
+      <span class="badge">30-day refund</span>
+      <span class="badge">Instant download</span>
+      <span class="badge">Secure card checkout</span>
+      <span class="badge">Merchant of Record handles sales tax</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="grid g2" style="align-items:center;gap:26px">
+      <div>
+        <div class="kicker">Try first</div>
+        <h2>The calculator is free, and it stays free.</h2>
+        <p style="margin-top:12px">Paycheck split, subscription leak, snowball versus avalanche — the same three calculations, in your
+          browser, no email required. It saves on your device and exports CSV.</p>
+        <p>If it answers your question, you may not need the workbook at all. That is fine. The workbook is for the part a web page
+          cannot do: twelve months at once, a plan you keep, and a file you own.</p>
+        <a class="btn primary" href="tool.html">Open the free calculator →</a>
+      </div>
+      <div class="card">
+        <h3>What the workbook adds</h3>
+        <table class="t" style="margin-top:10px">
+          <tbody>
+            <tr><td>Twelve months on one dashboard</td><td class="num">✓</td></tr>
+            <tr><td>Net worth, tracked monthly</td><td class="num">✓</td></tr>
+            <tr><td>60-month payoff table you can print</td><td class="num">✓</td></tr>
+            <tr><td>Works with your file, offline, forever</td><td class="num">✓</td></tr>
+            <tr><td>Fridge checklist and print pack</td><td class="num">$19 tier</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="kicker">Questions</div>
+    <h2>Ten things people ask before buying</h2>
+    <div style="margin-top:22px">
+      <details><summary>Do I need Microsoft Excel?</summary><p>No. It works in Excel 2016 or later, Excel for the web, Google Sheets (upload, then File → Save as Google Sheets), Apple Numbers, and LibreOffice Calc. It uses no macros and no functions newer than Excel 2016.</p></details>
+      <details><summary>Does it connect to my bank? Is my data uploaded?</summary><p>No and no. You type your numbers into the file. Nothing leaves your computer, and the free calculator stores everything in your browser's local storage on your own device.</p></details>
+      <details><summary>What currency does it use?</summary><p>Yours. Set a currency code and symbol on the Setup sheet and every column header follows. Amounts are plain numbers with two decimals, so if you want the symbol printed on each cell, select the column and apply your currency format once — 10 seconds, and it stays.</p></details>
+      <details><summary>Do I need the subscription cuts to make it work?</summary><p>No, but that is where the money comes from. The workbook adds whatever you mark Cancel or Reduce to your debt payment automatically. You can also type your own extra amount and ignore the audit entirely.</p></details>
+      <details><summary>What if my paycheck is irregular?</summary><p>Set the frequency you are paid on most often and use the Actual column for the months that differ. The dashboard's income row can be edited month by month.</p></details>
+      <details><summary>Does it work for couples or a family?</summary><p>Yes — enter combined take-home pay and put the shared bills on the same sheet. If two adults would rather keep their own file, each one keeps their own copy.</p></details>
+      <details><summary>What happens when a formula breaks or I find a mistake?</summary><p>Email us. We fix it and send you a corrected file — that is included for 12 months, free. If we cannot fix it, you get your money back.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. It is a calculator for numbers you supply. It does not know your tax situation, your country's rules, or your risk tolerance. For anything that matters, talk to a licensed adviser in your country.</p></details>
+      <details><summary>How do refunds work?</summary><p>Ask within 30 days, no reason needed, and we refund in full through the payment provider. Details on the <a href="legal/refund.html">refund page</a>.</p></details>
+      <details><summary>Who is actually selling me this?</summary><p>Jingi Ma, a sole proprietor in Seoul, Republic of Korea. Payments are processed by our Merchant of Record, who is the legal seller of record for your order and handles sales tax. Support email: <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a>.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="flinks">
+      <a href="tool.html">Free calculator</a>
+      <a href="legal/terms.html">Terms &amp; Conditions</a>
+      <a href="legal/privacy.html">Privacy</a>
+      <a href="legal/refund.html">Refund policy</a>
+      <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a>
+    </div>
+    <p>© <span id="yr">2026</span> MoneyFlow · Sold by <b>Jingi Ma</b>, sole proprietor, Seoul, Republic of Korea.<br>
+      Payments are processed by our Merchant of Record. MoneyFlow Pro is a spreadsheet and calculator for numbers you supply: it is not financial, tax, investment or legal advice,
+      and its interest figures are estimates based on the APR you enter.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="modal-card">
+    <h3 id="mt">Checkout opens shortly</h3>
+    <p>We are switching on card payments. Email <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a> with the tier you want
+      and we will send a payment link and the file straight away.</p>
+    <button class="btn primary" onclick="document.getElementById('modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   CHECKOUT CONFIG — paste the live payment links here (see READY.md).
+   While a value is "not-configured", the buy button opens a notice
+   instead of a dead link.
+------------------------------------------------------------------- */
+const CHECKOUT = {
+  pro: "not-configured",
+  complete: "https://mistama.gumroad.com/l/moneyflow-pro"
+};
+document.getElementById("yr").textContent = new Date().getFullYear();
+document.querySelectorAll("[data-checkout]").forEach(function (btn) {
+  btn.addEventListener("click", function (e) {
+    var url = CHECKOUT[btn.dataset.checkout];
+    if (!url || url === "not-configured") {
+      e.preventDefault();
+      document.getElementById("modal").classList.add("show");
+      return;
+    }
+    window.location.href = url;
+  });
+});
+document.getElementById("modal").addEventListener("click", function (e) {
+  if (e.target === this) this.classList.remove("show");
+});
+</script>
+</body>
+</html>

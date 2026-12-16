@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paycheck, Subscription Leak &amp; Debt Snowball Calculator — MoneyFlow</title>
+<meta name="description" content="Free calculator: split a paycheck (50/30/20 or your own), add up what subscriptions really cost per year, and see the exact month you become debt-free with the snowball or avalanche method. Works offline, saves in your browser, nothing is uploaded.">
+<meta name="theme-color" content="#0F766E">
+<style>
+  :root{
+    --ink:#111827; --navy:#1F2937; --muted:#6B7280; --line:#E5E7EB;
+    --teal:#0F766E; --teal-l:#CCFBF1; --teal-d:#115E59;
+    --amber:#B45309; --amber-l:#FEF3C7; --red:#B91C1C; --red-l:#FEE2E2;
+    --green:#047857; --green-l:#D1FAE5; --bg:#F7F8FA; --card:#FFFFFF;
+    --r:14px; --shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px -12px rgba(16,24,40,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 96px}
+  header.top{padding:28px 0 10px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:15px;color:var(--teal-d)}
+  .dot{width:10px;height:10px;border-radius:3px;background:var(--teal)}
+  h1{font-size:clamp(26px,5vw,38px);line-height:1.12;letter-spacing:-.03em;margin:14px 0 8px}
+  .lede{color:var(--muted);max-width:60ch;margin:0 0 18px}
+  .privacy{display:inline-flex;gap:8px;align-items:center;background:var(--green-l);color:#065F46;
+    border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+  /* tabs */
+  nav.tabs{position:sticky;top:0;z-index:20;background:rgba(247,248,250,.92);backdrop-filter:blur(8px);
+    padding:10px 0;margin:18px 0 8px;border-bottom:1px solid var(--line)}
+  .tabrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .tabrow::-webkit-scrollbar{display:none}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:999px;
+    padding:9px 15px;font-size:14px;font-weight:650;cursor:pointer;white-space:nowrap;display:flex;gap:7px;align-items:center}
+  .tab .n{width:19px;height:19px;border-radius:50%;background:#EEF2F6;color:var(--muted);font-size:11px;
+    display:grid;place-items:center;font-weight:800}
+  .tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .tab[aria-selected="true"] .n{background:rgba(255,255,255,.22);color:#fff}
+  section.panel{display:none}
+  section.panel.on{display:block}
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin:14px 0;box-shadow:var(--shadow)}
+  .card h2{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:720px){.g2,.g3{grid-template-columns:1fr}}
+  label.f{display:block;font-size:13px;font-weight:650;color:var(--navy);margin-bottom:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:4px}
+  input[type=number],input[type=text],select{
+    width:100%;padding:10px 12px;border:1px solid #D1D5DB;border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input[type=number]{font-variant-numeric:tabular-nums;text-align:right;font-weight:650}
+  input:focus,select:focus,button:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+  .money{position:relative}
+  .money .sym{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+  .money input{padding-left:26px}
+  /* buttons */
+  button{font:inherit}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;padding:9px 14px;
+    font-weight:650;font-size:14px;cursor:pointer}
+  .btn:hover{border-color:#CBD5E1;background:#FAFBFC}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  .btn.primary:hover{background:var(--teal-d)}
+  .btn.ghost{border-style:dashed;color:var(--muted)}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+  .btn.x{border:none;background:transparent;color:#9CA3AF;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer}
+  .btn.x:hover{color:var(--red)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+  .chip{border:1px dashed #CBD5E1;background:#fff;color:var(--navy);border-radius:999px;padding:6px 11px;
+    font-size:13px;cursor:pointer}
+  .chip:hover{border-style:solid;border-color:var(--teal);color:var(--teal-d)}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+  .preset{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;font-size:13px;font-weight:650;cursor:pointer}
+  .preset.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  /* big numbers */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:#FBFCFD;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .stat .k{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat .v.sm{font-size:19px}
+  .stat.dark{background:var(--navy);border-color:var(--navy)}
+  .stat.dark .k{color:#93A3B8}
+  .stat.dark .v{color:#fff}
+  .stat.warn{background:var(--amber-l);border-color:#FDE68A}
+  .stat.warn .v{color:var(--amber)}
+  .stat.good{background:var(--green-l);border-color:#A7F3D0}
+  .stat.good .v{color:#065F46}
+  .stat.bad{background:var(--red-l);border-color:#FECACA}
+  .stat.bad .v{color:var(--red)}
+  /* tables */
+  .tbl{width:100%;border-collapse:collapse;font-size:14px}
+  .tbl th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+    padding:0 8px 8px;border-bottom:1px solid var(--line);font-weight:800}
+  .tbl td{padding:7px 8px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+  .tbl input[type=number]{padding:6px 8px;font-size:13px;border-radius:7px}
+  .tbl input[type=text],.tbl select{padding:6px 8px;font-size:13px;border-radius:7px}
+  .tbl tfoot td{font-weight:800;border-top:2px solid var(--line);padding-top:10px}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .muted{color:var(--muted)}
+  .tiny{font-size:12px}
+  /* bars */
+  .bars{margin:10px 0 4px}
+  .bar{display:grid;grid-template-columns:96px 1fr 92px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
+  .bar .track{height:10px;background:#EDF1F5;border-radius:999px;overflow:hidden;position:relative}
+  .bar .fill{height:100%;border-radius:999px;background:var(--teal)}
+  .bar .fill.over{background:var(--amber)}
+  .bar .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:#94A3B8}
+  .bar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+  /* verdict */
+  .verdict{border-radius:12px;padding:14px 16px;font-size:14px;display:flex;gap:10px;align-items:flex-start}
+  .verdict.ok{background:var(--green-l);color:#065F46}
+  .verdict.warn{background:var(--amber-l);color:#92400E}
+  .verdict.bad{background:var(--red-l);color:#991B1B}
+  .verdict b{font-weight:800}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:720px){.compare{grid-template-columns:1fr}}
+  .meth{border:1px solid var(--line);border-radius:12px;padding:16px;background:#FBFCFD}
+  .meth.win{border-color:var(--teal);background:#F0FDFA;box-shadow:inset 0 0 0 1px var(--teal)}
+  .meth h3{margin:0 0 2px;font-size:15px;letter-spacing:-.01em}
+  .meth .tags{font-size:12px;color:var(--muted);margin:0 0 12px}
+  .met{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px dashed #E5E7EB}
+  .met:last-child{border:none}
+  .met b{font-variant-numeric:tabular-nums}
+  .orderlist{font-size:13px;color:var(--navy);margin:10px 0 0;padding-left:18px}
+  .orderlist li{margin:3px 0}
+  /* schedule */
+  details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#FBFCFD;margin-top:12px}
+  summary{cursor:pointer;font-weight:700;font-size:14px}
+  .chart{margin-top:14px}
+  .chart .row{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;font-size:12px;margin:2px 0}
+  .chart .track{height:9px;background:#EDF1F5;border-radius:4px;overflow:hidden}
+  .chart .fill{height:100%;background:var(--teal)}
+  .chart .fill.b{background:#7C3AED}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:8px 0 2px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  /* footer */
+  footer{margin-top:26px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+  footer a{color:var(--teal-d)}
+  .cta{background:var(--navy);color:#fff;border-radius:var(--r);padding:22px;margin:18px 0}
+  .cta h2{color:#fff;margin:0 0 6px;font-size:18px}
+  .cta p{color:#C7D2DE;margin:0 0 14px;font-size:14px;max-width:58ch}
+  .cta .btn.primary{background:#fff;color:var(--navy);border-color:#fff;font-weight:800}
+  .savebadge{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .savebadge .d{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 4px}
+  .toolbar .l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media print{
+    nav.tabs,.toolbar,.btn,.chips,.cta,footer .noprint{display:none!important}
+    body{background:#fff}
+    .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+    section.panel{display:block!important}
+    .stat.dark{background:#fff;border:1px solid #999}
+    .stat.dark .v,.stat.dark .k{color:#000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand"><span class="dot"></span> MONEYFLOW</div>
+    <h1>Where your paycheck goes, what your subscriptions cost, and the month you get out of debt.</h1>
+    <p class="lede">Three calculators that talk to each other. Everything runs in this page — no login, no bank connection, nothing leaves your browser.</p>
+    <span class="privacy">● Saves in your browser only. Works offline.</span>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <div class="tabrow" role="tablist">
+      <button class="tab" role="tab" id="tab-pay" aria-controls="p-pay" aria-selected="true"><span class="n">1</span> Paycheck</button>
+      <button class="tab" role="tab" id="tab-sub" aria-controls="p-sub" aria-selected="false"><span class="n">2</span> Subscriptions</button>
+      <button class="tab" role="tab" id="tab-debt" aria-controls="p-debt" aria-selected="false"><span class="n">3</span> Debt</button>
+      <button class="tab" role="tab" id="tab-plan" aria-controls="p-plan" aria-selected="false"><span class="n">4</span> Your plan</button>
+    </div>
+  </nav>
+
+  <div class="toolbar">
+    <div class="l">
+      <span class="savebadge"><span class="d"></span><span id="saved">Nothing saved yet</span></span>
+    </div>
+    <div class="l">
+      <label class="sr" for="cur">Currency</label>
+      <select id="cur" style="width:auto;padding:7px 10px;font-size:13px">
+        <option value="USD|$">USD $</option><option value="EUR|€">EUR €</option>
+        <option value="GBP|£">GBP £</option><option value="CAD|$">CAD $</option>
+        <option value="AUD|$">AUD $</option><option value="INR|₹">INR ₹</option>
+        <option value="KRW|₩">KRW ₩</option><option value="NGN|₦">NGN ₦</option>
+        <option value="PHP|₱">PHP ₱</option><option value="BRL|R$">BRL R$</option>
+      </select>
+      <button class="btn sm" id="demo">Load example</button>
+      <button class="btn sm" id="reset">Clear all</button>
+      <button class="btn sm" id="print">Print / PDF</button>
+    </div>
+  </div>
+
+  <!-- ══════════ PAYCHECK ══════════ -->
+  <section class="panel on" id="p-pay" role="tabpanel" aria-labelledby="tab-pay">
+    <div class="card">
+      <h2>Your pay</h2>
+      <p class="sub">Start with what actually lands in your account — not your salary.</p>
+      <div class="grid g2">
+        <div>
+          <label class="f" for="freq">How often are you paid?</label>
+          <select id="freq">
+            <option value="weekly">Weekly (52 checks)</option>
+            <option value="biweekly" selected>Every 2 weeks (26 checks)</option>
+            <option value="semimonthly">Twice a month (24 checks)</option>
+            <option value="monthly">Monthly (12 checks)</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="pay">Take-home pay per paycheck</label>
+          <div class="money"><span class="sym" id="s-pay">$</span><input id="pay" type="number" min="0" step="10" placeholder="0" inputmode="decimal"></div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <div class="stat"><div class="k">Per month</div><div class="v" id="o-month">—</div></div>
+        <div class="stat"><div class="k">Per year</div><div class="v" id="o-year">—</div></div>
+        <div class="stat"><div class="k">Checks a year</div><div class="v" id="o-checks">—</div></div>
+      </div>
+      <p class="hint" id="extra-check" style="margin-top:10px"></p>
+    </div>
+
+    <div class="card">
+      <h2>Your split</h2>
+      <p class="sub">50/30/20 is a starting point, not a law. Move the sliders until the split matches the life you have.</p>
+      <div class="presets" id="presets">
+        <button class="preset on" data-split="50,30,20">50 / 30 / 20</button>
+        <button class="preset" data-split="60,30,10">60 / 30 / 10</button>
+        <button class="preset" data-split="70,20,10">70 / 20 / 10</button>
+        <button class="preset" data-split="50,20,30">50 / 20 / 30</button>
+      </div>
+      <div class="grid g3">
+        <div>
+          <label class="f" for="p-needs">Needs %</label>
+          <input id="p-needs" type="number" min="0" max="100" step="1" value="50">
+        </div>
+        <div>
+          <label class="f" for="p-wants">Wants %</label>
+          <input id="p-wants" type="number" min="0" max="100" step="1" value="30">
+        </div>
+        <div>
+          <label class="f" for="p-save">Savings &amp; debt %</label>
+          <input id="p-save" type="number" min="0" max="100" step="1" value="20">
+        </div>
+      </div>
+      <div id="split-warn" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Plan each paycheck</h2>
+      <p class="sub">Type what each category should get <b>per paycheck</b>. Months and years are calculated for you.</p>
+      <div class="scroll">
+        <table class="tbl" id="cat-tbl">
+          <thead>
+            <tr><th>Category</th><th>Bucket</th><th class="num">Per paycheck</th><th class="num">Per month</th><th class="num">Per year</th></tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot><tr><td colspan="2">Total planned</td><td class="num" id="cat-total-pc">—</td><td class="num" id="cat-total-mo">—</td><td class="num" id="cat-total-yr">—</td></tr></tfoot>
+        </table>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="stat" id="left-box">
+          <div class="k">Unassigned, per paycheck</div>
+          <div class="v" id="left-pc">—</div>
+        </div>
+        <div class="stat"><div class="k">Unassigned, per month</div><div class="v" id="left-mo">—</div></div>
+      </div>
+      <div class="verdict ok" id="left-verdict" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Your split, as it really is</h2>
+      <p class="sub">What your numbers say, next to what the rule says.</p>
+      <div class="bars" id="bucket-bars"></div>
+      <div class="verdict warn" id="real-split-verdict"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ SUBSCRIPTIONS ══════════ -->
+  <section class="panel" id="p-sub" role="tabpanel" aria-labelledby="tab-sub">
+    <div class="card">
+      <h2>What you are actually signed up for</h2>
+      <p class="sub">Add every recurring charge. Tick a decision for each one. The yearly number is the point of this page.</p>
+      <div class="stats">
+        <div class="stat dark"><div class="k">Every month</div><div class="v" id="s-mo">—</div></div>
+        <div class="stat dark"><div class="k">Every year</div><div class="v" id="s-yr">—</div></div>
+        <div class="stat"><div class="k">Share of take-home</div><div class="v sm" id="s-share">—</div></div>
+        <div class="stat"><div class="k">Days of work</div><div class="v sm" id="s-days">—</div></div>
+      </div>
+      <div class="verdict warn" id="s-shock" style="margin-top:14px"></div>
+      <p class="hint">Add your hourly wage to turn this into hours of your life:
+        <span class="money" style="display:inline-block;width:130px;vertical-align:middle"><span class="sym" id="s-wage-sym">$</span><input id="wage" type="number" min="0" step="1" placeholder="0" style="padding:6px 8px 6px 26px;font-size:13px"></span>
+        <span id="s-hours" class="muted"></span>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Add a subscription</h2>
+      <p class="sub">Tap the usual suspects to start — then fix the price to whatever your invoice says.</p>
+      <div class="chips" id="chips"></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div>
+          <label class="f" for="n-name">Name</label>
+          <input id="n-name" type="text" placeholder="e.g. Netflix Standard" maxlength="60">
+        </div>
+        <div class="grid g3" style="gap:10px">
+          <div>
+            <label class="f" for="n-amt">Amount</label>
+            <div class="money"><span class="sym s2">$</span><input id="n-amt" type="number" min="0" step="0.01" placeholder="0"></div>
+          </div>
+          <div>
+            <label class="f" for="n-cyc">Billed</label>
+            <select id="n-cyc"><option>Monthly</option><option>Weekly</option><option>Quarterly</option><option>Every 6 months</option><option>Annual</option></select>
+          </div>
+          <div>
+            <label class="f" for="n-dec">Decision</label>
+            <select id="n-dec"><option>Keep</option><option>Review</option><option>Reduce</option><option>Cancel</option></select>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px"><button class="btn primary" id="n-add">Add it</button></div>
+    </div>
+
+    <div class="card">
+      <h2>The list</h2>
+      <p class="sub">Sort by cost, and kill from the top. Three cancels usually beat a year of coupons.</p>
+      <div class="scroll">
+        <table class="tbl" id="sub-tbl">
+          <thead><tr><th>Subscription</th><th class="num">Amount</th><th>Billed</th><th class="num">Per month</th><th class="num">Per year</th><th>Decision</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td colspan="3">Total</td><td class="num" id="sub-t-mo">—</td><td class="num" id="sub-t-yr">—</td><td colspan="2"></td></tr></tfoot>
+        </table>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <div class="l"><button class="btn sm" id="sub-sort">Sort by yearly cost</button></div>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <div class="stat good"><div class="k">Recoverable per month</div><div class="v sm" id="s-rec-mo">—</div></div>
+        <div class="stat good"><div class="k">Recoverable per year</div><div class="v sm" id="s-rec-yr">—</div></div>
+        <div class="stat"><div class="k">Still paying after</div><div class="v sm" id="s-keep-mo">—</div></div>
+        <div class="stat"><div class="k">You save</div><div class="v sm" id="s-rec-pct">—</div></div>
+      </div>
+      <div class="verdict ok" id="s-last" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ DEBT ══════════ -->
+  <section class="panel" id="p-debt" role="tabpanel" aria-labelledby="tab-debt">
+    <div class="card">
+      <h2>What you owe</h2>
+      <p class="sub">Balance, rate, minimum. Up to ten accounts — including the ones you don't like looking at.</p>
+      <div class="scroll">
+        <table class="tbl" id="debt-tbl">
+          <thead><tr><th>Debt</th><th class="num">Balance</th><th class="num">APR %</th><th class="num">Minimum</th><th class="num">Interest / mo</th><th></th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><td>Total</td><td class="num" id="d-t-bal">—</td><td></td><td class="num" id="d-t-min">—</td><td class="num" id="d-t-int">—</td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <div style="margin-top:12px"><button class="btn ghost" id="d-add">+ Add a debt</button></div>
+      <div class="grid g2" style="margin-top:16px">
+        <div>
+          <label class="f" for="extra">Extra you can add from your own money, per month</label>
+          <div class="money"><span class="sym s2">$</span><input id="extra" type="number" min="0" step="10" placeholder="0"></div>
+        </div>
+        <div>
+          <label class="f" for="use-cuts">Subscription cuts, per month</label>
+          <div class="money"><span class="sym s2">$</span><input id="use-cuts" type="number" readonly style="background:#F3F4F6"></div>
+          <div class="hint">Taken from your Subscriptions decisions. <label style="display:inline"><input type="checkbox" id="apply-cuts" checked style="vertical-align:-1px"> count it</label></div>
+        </div>
+      </div>
+      <div class="stats" style="margin-top:14px">
+        <div class="stat dark"><div class="k">Going to debt each month</div><div class="v" id="d-budget">—</div></div>
+        <div class="stat"><div class="k">Minimums</div><div class="v sm" id="d-min">—</div></div>
+        <div class="stat"><div class="k">Extra on top</div><div class="v sm" id="d-extra">—</div></div>
+      </div>
+      <div class="verdict warn" id="d-warn" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Snowball or avalanche — the number, not the argument</h2>
+      <p class="sub">Both are simulated month by month, with interest charged at APR ÷ 12 and every freed minimum rolling into the next account.</p>
+      <div class="compare">
+        <div class="meth" id="m-snow">
+          <h3>Snowball</h3>
+          <p class="tags">Smallest balance first — quick wins</p>
+          <div class="met"><span>Debt-free in</span><b id="sn-months">—</b></div>
+          <div class="met"><span>Debt-free on</span><b id="sn-date">—</b></div>
+          <div class="met"><span>Interest paid</span><b id="sn-int">—</b></div>
+          <div class="met"><span>First account gone</span><b id="sn-first">—</b></div>
+          <ol class="orderlist" id="sn-order"></ol>
+        </div>
+        <div class="meth" id="m-ava">
+          <h3>Avalanche</h3>
+          <p class="tags">Highest rate first — least interest</p>
+          <div class="met"><span>Debt-free in</span><b id="av-months">—</b></div>
+          <div class="met"><span>Debt-free on</span><b id="av-date">—</b></div>
+          <div class="met"><span>Interest paid</span><b id="av-int">—</b></div>
+          <div class="met"><span>First account gone</span><b id="av-first">—</b></div>
+          <ol class="orderlist" id="av-order"></ol>
+        </div>
+      </div>
+      <div class="verdict" id="d-verdict" style="margin-top:14px"></div>
+
+      <details>
+        <summary>Month by month, both plans</summary>
+        <div class="legend"><span><i style="background:#0F766E"></i>Snowball balance</span><span><i style="background:#7C3AED"></i>Avalanche balance</span></div>
+        <div class="chart" id="chart"></div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>What the subscription cuts do to your date</h2>
+      <p class="sub">This is the whole idea: the leak you find on the last page pays down the debt on this one.</p>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>Plan</th><th class="num">Per month to debt</th><th class="num">Debt-free in</th><th class="num">Interest paid</th></tr></thead>
+          <tbody id="chain-body"></tbody>
+        </table>
+      </div>
+      <div class="verdict ok" id="chain-verdict" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ PLAN ══════════ -->
+  <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <div class="card">
+      <h2>Your plan, in numbers</h2>
+      <p class="sub">Everything above, in one page. Print it, or take the numbers into a spreadsheet.</p>
+      <div class="stats">
+        <div class="stat"><div class="k">Take-home, per year</div><div class="v sm" id="pl-year">—</div></div>
+        <div class="stat"><div class="k">Subscriptions, per year</div><div class="v sm" id="pl-subs">—</div></div>
+        <div class="stat"><div class="k">Recoverable, per month</div><div class="v sm" id="pl-rec">—</div></div>
+        <div class="stat"><div class="k">Unassigned, per month</div><div class="v sm" id="pl-left">—</div></div>
+      </div>
+      <div class="stats" style="margin-top:12px">
+        <div class="stat dark"><div class="k">Debt today</div><div class="v sm" id="pl-debt">—</div></div>
+        <div class="stat dark"><div class="k">Debt-free on</div><div class="v sm" id="pl-date">—</div></div>
+        <div class="stat dark"><div class="k">Interest on the way</div><div class="v sm" id="pl-int">—</div></div>
+      </div>
+      <div class="verdict ok" id="pl-story" style="margin-top:14px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Checklist for tonight</h2>
+      <p class="sub">The calculator is the easy part. This is the part that changes the number.</p>
+      <ol style="font-size:14px;line-height:1.7;padding-left:20px;margin:0">
+        <li>Open your bank's recurring-payment screen and compare it to the list you just made. Something is missing.</li>
+        <li>Cancel the biggest <b>Cancel</b> row. Not tomorrow — it takes two minutes and most of them let you cancel online.</li>
+        <li>Call one lender and ask for a lower rate. Say the words: "I'm consolidating. What can you do on the APR?"</li>
+        <li>Move the recovered money the day it lands, not at the end of the month. What stays in checking gets spent.</li>
+        <li>Put the debt-free date on your fridge. It is the only number in this page that is a finish line.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h2>Take it with you</h2>
+      <p class="sub">Download what you built here as a CSV you can open in Excel, Google Sheets or Numbers.</p>
+      <div class="toolbar">
+        <div class="l">
+          <button class="btn" id="csv-all">Everything (one file)</button>
+          <button class="btn" id="csv-subs">Subscriptions</button>
+          <button class="btn" id="csv-debt">Debt schedule</button>
+        </div>
+      </div>
+      <p class="hint">CSV opens in any spreadsheet. Your data never leaves this device — the file is built in your browser.</p>
+    </div>
+
+    <div class="cta">
+      <h2>Want this as a spreadsheet that remembers the month?</h2>
+      <p>This page is free and always will be. MoneyFlow Pro is the same three calculators inside one workbook — with the annual dashboard, net worth tracking, a 60-month payoff table, and the print pack for the fridge.</p>
+      <a class="btn primary" id="cta-link" href="index.html#pricing">See MoneyFlow Pro →</a>
+    </div>
+
+    <footer>
+      <p><b>MoneyFlow</b> — a free tool by Jingi Ma, Seoul. Not financial, tax or legal advice: interest is estimated from the APR you type, so your lender's statement can differ by a few cents. No account, no tracking, no cookies.</p>
+      <p class="noprint"><a href="#" id="f-back">Back to the top</a> · <a href="legal/privacy.html">Privacy</a> · <a href="legal/terms.html">Terms</a></p>
+    </footer>
+  </section>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   ENGINE — pure functions, no DOM. Verified against the MoneyFlow Pro
+   workbook (same formulas, same rounding, same 60-month horizon).
+   ══════════════════════════════════════════════════════════════════════════ */
+var CYCLES = {Weekly:52, Monthly:12, Quarterly:4, "Every 6 months":2, Annual:1, Yearly:1};
+var CHECKS  = {weekly:52, biweekly:26, semimonthly:24, monthly:12};
+
+function annualOf(amount, cycle){
+  var n = CYCLES[cycle]; if(!n) return 0;
+  return (Number(amount)||0) * n;
+}
+function recoverPct(decision){
+  return decision === "Cancel" ? 1 : decision === "Reduce" ? 0.5 : 0;
+}
+function subTotals(subs, wage, takeHomeYear){
+  var mo = 0, yr = 0, rec = 0;
+  (subs||[]).forEach(function(s){
+    var a = annualOf(s.amount, s.cycle);
+    yr += a; mo += a/12; rec += a * recoverPct(s.decision);
+  });
+  return {
+    monthly: mo, yearly: yr, recoverYear: rec, recoverMonth: rec/12,
+    keepMonthly: mo - rec/12, keepYearly: yr - rec,
+    share: takeHomeYear > 0 ? yr/takeHomeYear : null,
+    days: takeHomeYear > 0 ? yr/takeHomeYear*365 : null,
+    hours: wage > 0 ? yr/wage : null,
+    count: (subs||[]).length
+  };
+}
+/* rank accounts the way the workbook does: 1 = first to attack, 999 = zero balance */
+function orderOf(debts, mode){
+  var idx = [], out = [], i;
+  for(i=0;i<debts.length;i++){
+    if((Number(debts[i].balance)||0) > 0) idx.push(i);
+  }
+  idx.sort(function(a,b){
+    var ab = Number(debts[a].balance)||0, bb = Number(debts[b].balance)||0;
+    if(mode === "snowball"){ if(ab !== bb) return ab - bb; }
+    else { var aa = Number(debts[a].apr)||0, ba = Number(debts[b].apr)||0; if(aa !== ba) return ba - aa; }
+    return a - b;
+  });
+  for(i=0;i<debts.length;i++) out.push(999);
+  for(i=0;i<idx.length;i++) out[idx[i]] = i+1;
+  return out;
+}
+/* month-by-month simulation, capped at 60 months like the spreadsheet */
+function simulate(debts, budget, mode, cap){
+  cap = cap || 60;
+  var n = debts.length;
+  var bal = [], apr = [], min = [], order = orderOf(debts, mode), cleared = [], i, m;
+  for(i=0;i<n;i++){ bal.push(Number(debts[i].balance)||0); apr.push(Number(debts[i].apr)||0); min.push(Number(debts[i].min)||0); cleared.push(null); }
+  var totalInterest = 0, rows = [], months = null;
+  for(m=1;m<=cap;m++){
+    var interest = [], cappedSum = 0;
+    for(i=0;i<n;i++){
+      var int_i = bal[i] > 0 ? bal[i]*apr[i]/1200 : 0;
+      interest.push(int_i);
+      cappedSum += Math.min(min[i], bal[i]+int_i);
+    }
+    var leftover = Math.max(0, budget - cappedSum);
+    var target = -1;
+    for(i=0;i<n;i++){ if(bal[i] > 0.005){ if(target < 0 || order[i] < order[target]) target = i; } }
+    for(i=0;i<n;i++) totalInterest += interest[i];
+    for(i=0;i<n;i++){
+      var pay = Math.min(bal[i]+interest[i], min[i] + (i === target ? leftover : 0));
+      var nb = Math.max(0, bal[i]+interest[i]-pay);
+      if(nb === 0 && bal[i] > 0 && cleared[i] === null) cleared[i] = m;
+      bal[i] = nb;
+    }
+    var tot = 0; for(i=0;i<n;i++) tot += bal[i];
+    rows.push({month:m, total:tot, interestPaid:totalInterest});
+    if(tot <= 0){ months = m; break; }
+  }
+  return {
+    months: months, totalInterest: totalInterest, rows: rows,
+    cleared: cleared, order: order,
+    budget: budget,
+    orderNames: (function(){
+      var arr = [];
+      for(i=0;i<n;i++) arr.push({i:i, rank:order[i], name:debts[i].name});
+      arr.sort(function(a,b){ return a.rank - b.rank; });
+      return arr.filter(function(x){ return x.rank < 999; }).map(function(x){ return x.name; });
+    })()
+  };
+}
+function addMonths(date, n){
+  var d = new Date(date.getTime());
+  var day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth()+n);
+  var last = new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return d;
+}
+function money(v, sym, dec){
+  if(v === null || v === undefined || isNaN(v) || !isFinite(v)) return "—";
+  dec = (dec === 0) ? 0 : 2;
+  var neg = v < 0, p = Math.pow(10, dec);
+  var s = (Math.round(Math.abs(v) * p) / p).toFixed(dec);   // half-up, like Excel ROUND
+  var bits = s.split(".");
+  bits[0] = bits[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return (neg ? "−" : "") + (sym||"$") + bits.join(".");
+}
+function pct(v, d){ return (v === null || isNaN(v)) ? "—" : (v*100).toFixed(d === undefined ? 1 : d) + "%"; }
+function todayISO(){ var d = new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {annualOf:annualOf, recoverPct:recoverPct, subTotals:subTotals, orderOf:orderOf,
+                    simulate:simulate, addMonths:addMonths, money:money, CYCLES:CYCLES, CHECKS:CHECKS};
+}
+</script>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════════════
+   APP — state, rendering, storage, export
+   ══════════════════════════════════════════════════════════════════════════ */
+(function(){
+"use strict";
+var KEY = "moneyflowpro.v1";
+var CATS = [
+  ["Rent / mortgage","Needs"],["Utilities","Needs"],["Groceries","Needs"],["Transport","Needs"],
+  ["Insurance","Needs"],["Phone & internet","Needs"],["Childcare / school","Needs"],
+  ["Minimum debt payments","Needs","debtmin"],["Other essentials","Needs"],
+  ["Dining out & coffee","Wants"],["Subscriptions","Wants","subs"],["Shopping & clothes","Wants"],
+  ["Entertainment & hobbies","Wants"],["Personal care","Wants"],["Gifts & giving","Wants"],
+  ["Travel","Wants"],["Other fun","Wants"],
+  ["Emergency fund","Save"],["Savings goal","Save"],["Extra debt payment","Save","extra"],
+  ["Investing","Save"],["Retirement","Save"]
+];
+var CHIPS = [
+  ["Netflix Standard",19.99,"Monthly"],["Netflix Premium",26.99,"Monthly"],["Spotify Premium",12.99,"Monthly"],
+  ["Amazon Prime",14.99,"Monthly"],["Disney+",11.99,"Monthly"],["Hulu",9.99,"Monthly"],
+  ["YouTube Premium",13.99,"Monthly"],["Max",16.99,"Monthly"],["Apple TV+",12.99,"Monthly"],
+  ["iCloud+ 200GB",2.99,"Monthly"],["Google One 100GB",1.99,"Monthly"],["ChatGPT Plus",20.00,"Monthly"],
+  ["Adobe Photography",9.99,"Monthly"],["Microsoft 365",9.99,"Monthly"],["Gym membership",39.99,"Monthly"],
+  ["NYT All Access",25.00,"Monthly"],["Audible",14.95,"Monthly"],["Duolingo Super",12.99,"Monthly"],
+  ["Xbox Game Pass",16.99,"Monthly"],["Car wash club",34.99,"Monthly"]
+];
+var uid = 1;
+function nid(){ return "r" + (uid++); }
+
+var state = {
+  currency:"USD", symbol:"$", freq:"biweekly", pay:0, wage:0,
+  split:{needs:50, wants:30, save:20},
+  cats:{}, subs:[], debts:[], extra:0, applyCuts:true
+};
+CATS.forEach(function(c){ state.cats[c[0]] = 0; });
+state.debts = [ {id:nid(), name:"", balance:0, apr:0, min:0} ];
+
+/* ── storage ── */
+function save(){
+  try{
+    var s = JSON.parse(JSON.stringify(state));
+    s._v = 1; s._t = todayISO();
+    localStorage.setItem(KEY, JSON.stringify(s));
+    var el = document.getElementById("saved");
+    var d = new Date();
+    el.textContent = "Saved in this browser · " + d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  }catch(e){ /* private mode */ }
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY); if(!raw) return false;
+    var s = JSON.parse(raw);
+    ["currency","symbol","freq","pay","wage","split","cats","subs","debts","extra","applyCuts"].forEach(function(k){
+      if(s[k] !== undefined && s[k] !== null) state[k] = s[k];
+    });
+    if(!state.debts || !state.debts.length) state.debts = [{id:nid(), name:"", balance:0, apr:0, min:0}];
+    state.debts.forEach(function(d){ if(!d.id) d.id = nid(); });
+    state.subs.forEach(function(s2){ if(!s2.id) s2.id = nid(); });
+    CATS.forEach(function(c){ if(state.cats[c[0]] === undefined) state.cats[c[0]] = 0; });
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ── derived ── */
+function checks(){ return CHECKS[state.freq] || 12; }
+function perMonth(){ return (Number(state.pay)||0) * checks() / 12; }
+function perYear(){ return (Number(state.pay)||0) * checks(); }
+function catPerMonth(v){ return (Number(v)||0) * checks() / 12; }
+/* A row's amount, in both units. Linked rows hold a monthly figure; typed rows are per paycheck. */
+function rowAmounts(link, name){
+  var monthly;
+  if(link === "subs") monthly = subStats().keepMonthly;
+  else if(link === "debtmin") monthly = debtTotals().min;
+  else if(link === "extra") monthly = (Number(state.extra)||0) + cutMonthly();
+  else return {pc: Number(state.cats[name])||0, mo: catPerMonth(state.cats[name])};
+  return {pc: monthly * 12 / checks(), mo: monthly};
+}
+function debtTotals(){
+  var bal=0, mn=0, int=0;
+  state.debts.forEach(function(d){
+    bal += Number(d.balance)||0; mn += Number(d.min)||0;
+    int += (Number(d.balance)||0) * (Number(d.apr)||0) / 1200;
+  });
+  return {balance:bal, min:mn, interest:int};
+}
+function activeDebts(){
+  return state.debts.filter(function(d){ return (Number(d.balance)||0) > 0; });
+}
+function subStats(){
+  return subTotals(state.subs, Number(state.wage)||0, perYear());
+}
+function cutMonthly(){
+  var t = subStats();
+  return state.applyCuts ? t.recoverMonth : 0;
+}
+function budget(){
+  var d = debtTotals();
+  /* money is rounded to cents here, exactly as the workbook's ROUND(...,2) does,
+     so both products produce the same payoff date and the same interest */
+  var cuts = Math.round(cutMonthly()*100)/100;
+  return d.min + (Number(state.extra)||0) + cuts;
+}
+function plan(mode){
+  var ds = activeDebts();
+  return simulate(ds, budget(), mode);
+}
+
+/* ── render: paycheck ── */
+function renderPay(){
+  var sym = state.symbol;
+  document.getElementById("s-pay").textContent = sym;
+  document.querySelectorAll(".s2").forEach(function(e){ e.textContent = sym; });
+  document.getElementById("o-month").textContent = perMonth() ? money(perMonth(), sym) : "—";
+  document.getElementById("o-year").textContent = perYear() ? money(perYear(), sym) : "—";
+  document.getElementById("o-checks").textContent = checks();
+  var ex = document.getElementById("extra-check");
+  if(state.freq === "biweekly" && perYear() > 0){
+    ex.textContent = "Biweekly pay means " + checks() + " checks a year, not 24. Two months hand you a third check — "
+      + money(Number(state.pay)||0, sym) + ". Plan on the normal two and send the extra one to debt.";
+  } else if(state.freq === "weekly" && perYear() > 0){
+    ex.textContent = "Weekly pay gives you " + checks() + " checks a year. A five-check month is a free extra payment.";
+  } else { ex.textContent = ""; }
+
+  var tot = state.split.needs + state.split.wants + state.split.save;
+  document.getElementById("split-warn").innerHTML = (Math.round(tot) === 100)
+    ? '<div class="verdict ok">✓ 100% — the split is valid.</div>'
+    : '<div class="verdict bad">These add up to <b>' + (Math.round(tot*10)/10) + '%</b>. They need to make 100%.</div>';
+  document.querySelectorAll(".preset").forEach(function(b){
+    b.classList.toggle("on", b.dataset.split === [state.split.needs, state.split.wants, state.split.save].join(","));
+  });
+
+  var tb = document.querySelector("#cat-tbl tbody");
+  tb.innerHTML = "";
+  CATS.forEach(function(c){
+    var name = c[0], bucket = c[1], link = c[2];
+    var tr = document.createElement("tr");
+    var amt = rowAmounts(link, name);
+    var inputHtml = link
+      ? '<span class="muted" title="Calculated from another tab">' + money(amt.pc, sym) + '</span>'
+      : '<input type="number" min="0" step="5" data-cat="' + name + '" value="' + (state.cats[name] || "") + '" placeholder="0" inputmode="decimal">';
+    tr.innerHTML =
+      "<td>" + name + (link ? ' <span class="tiny muted">linked</span>' : "") + "</td>" +
+      "<td class=\"tiny muted\">" + ({Needs:"Needs", Wants:"Wants", Save:"Savings &amp; debt"}[bucket]) + "</td>" +
+      "<td class=\"num\">" + inputHtml + "</td>" +
+      "<td class=\"num\">" + (amt.mo ? money(amt.mo, sym) : "—") + "</td>" +
+      "<td class=\"num\">" + (amt.mo ? money(amt.mo*12, sym, 0) : "—") + "</td>";
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll("input[data-cat]").forEach(function(inp){
+    inp.addEventListener("input", function(){
+      state.cats[inp.dataset.cat] = Number(inp.value)||0;
+      renderTotals(); save();
+    });
+  });
+  renderTotals();
+}
+
+function plannedByBucket(){
+  var out = {Needs:0, Wants:0, Save:0};
+  CATS.forEach(function(c){ out[c[1]] += rowAmounts(c[2], c[0]).mo; });
+  return out;
+}
+
+function renderTotals(){
+  var sym = state.symbol, pc = 0, b;
+  CATS.forEach(function(c){ pc += rowAmounts(c[2], c[0]).pc; });
+  var ck = checks();
+  document.getElementById("cat-total-pc").textContent = money(pc, sym);
+  document.getElementById("cat-total-mo").textContent = money(pc*ck/12, sym);
+  document.getElementById("cat-total-yr").textContent = money(pc*ck, sym, 0);
+  var leftPc = (Number(state.pay)||0) - pc;
+  var leftMo = perMonth() - pc*ck/12;
+  document.getElementById("left-pc").textContent = money(leftPc, sym);
+  document.getElementById("left-mo").textContent = money(leftMo, sym);
+  var box = document.getElementById("left-box");
+  box.className = "stat " + (leftPc < 0 ? "bad" : (leftPc === 0 ? "good" : "warn"));
+  var v = document.getElementById("left-verdict");
+  if(!(Number(state.pay)||0)){
+    v.className = "verdict warn"; v.innerHTML = "Type your take-home pay above and this page fills itself in.";
+  } else if(leftPc < 0){
+    v.className = "verdict bad";
+    v.innerHTML = "<b>You have planned " + money(Math.abs(leftPc), sym) + " more than each paycheck brings in.</b> Something above has to go — start with the Wants rows that are habits rather than choices.";
+  } else if(leftPc === 0){
+    v.className = "verdict ok"; v.innerHTML = "✓ Every dollar has a job. That is rarer than it sounds.";
+  } else {
+    v.className = "verdict warn";
+    v.innerHTML = "<b>" + money(leftPc, sym) + " per paycheck is unassigned (" + money(leftMo, sym) + " a month).</b> Unassigned money gets spent — give it a job before it finds one. An extra debt payment is the best default.";
+  }
+
+  b = plannedByBucket();
+  var bars = document.getElementById("bucket-bars");
+  bars.innerHTML = "";
+  var target = {Needs:state.split.needs/100, Wants:state.split.wants/100, Save:state.split.save/100};
+  var labels = {Needs:"Needs", Wants:"Wants", Save:"Savings & debt"};
+  var inc = perMonth() || 1;
+  ["Needs","Wants","Save"].forEach(function(k){
+    var share = b[k]/inc, tgt = target[k];
+    var span = Math.max(tgt, share, 0.01) * 1.06;
+    var row = document.createElement("div");
+    row.className = "bar";
+    row.innerHTML = "<span>" + labels[k] + "</span>" +
+      "<span class=\"track\"><span class=\"fill" + (share > tgt + 0.005 ? " over" : "") + "\" style=\"width:" + (share/span*100) + "%\"></span>" +
+      "<span class=\"mark\" style=\"left:" + (tgt/span*100) + "%\"></span></span>" +
+      "<span class=\"val\">" + pct(share) + "</span>";
+    bars.appendChild(row);
+  });
+  var rv = document.getElementById("real-split-verdict");
+  var drift = Math.max(Math.abs(b.Needs/inc - target.Needs), Math.abs(b.Wants/inc - target.Wants), Math.abs(b.Save/inc - target.Save));
+  if(!perMonth()){ rv.className="verdict warn"; rv.innerHTML="Nothing to compare yet."; }
+  else if(drift < 0.03){
+    rv.className = "verdict ok";
+    rv.innerHTML = "✓ Your real split is within 3 points of the one you chose. That is a budget that is actually being followed.";
+  } else {
+    rv.className = "verdict warn";
+    rv.innerHTML = "The grey line is your target, the bar is reality. Your needs are <b>" + pct(b.Needs/inc) +
+      "</b> of take-home, not " + state.split.needs + "%. That is not a failure — it is the truth most budget templates hide. " +
+      "Either the split moves, or one large fixed cost does.";
+  }
+}
+
+/* ── render: subscriptions ── */
+function renderSubs(){
+  var sym = state.symbol, t = subStats();
+  buildSubRows(sym);
+  renderSubsSummary();
+}
+
+function renderSubsSummary(){
+  var sym = state.symbol, t = subStats();
+  document.getElementById("s-mo").textContent = t.monthly ? money(t.monthly, sym) : "—";
+  document.getElementById("s-yr").textContent = t.yearly ? money(t.yearly, sym) : "—";
+  document.getElementById("s-share").textContent = t.share !== null ? pct(t.share) : "—";
+  document.getElementById("s-days").textContent = t.days !== null ? t.days.toFixed(1) + " d" : "—";
+  var sh = document.getElementById("s-shock");
+  if(!t.count){ sh.className="verdict warn"; sh.innerHTML="Add your first subscription below. Most people find five to fifteen."; }
+  else {
+    sh.className = "verdict warn";
+    sh.innerHTML = "<b>" + money(t.yearly, sym) + " a year</b> — " + pct(t.share) + " of everything you take home, "
+      + (t.days !== null ? t.days.toFixed(0) + " days of work, " : "")
+      + "and " + money(t.monthly, sym) + " gone before the month starts. That is the number nobody advertises to you.";
+  }
+  document.getElementById("s-hours").textContent = t.hours !== null ? "= " + t.hours.toFixed(0) + " hours of work a year." : "";
+  document.getElementById("sub-t-mo").textContent = money(t.monthly, sym);
+  document.getElementById("sub-t-yr").textContent = money(t.yearly, sym);
+  document.getElementById("s-rec-mo").textContent = money(t.recoverMonth, sym);
+  document.getElementById("s-rec-yr").textContent = money(t.recoverYear, sym);
+  document.getElementById("s-keep-mo").textContent = money(t.keepMonthly, sym);
+  document.getElementById("s-rec-pct").textContent = t.yearly ? pct(t.recoverYear/t.yearly) : "—";
+  var last = document.getElementById("s-last");
+  var cancels = state.subs.filter(function(s){ return s.decision === "Cancel"; });
+  if(!t.count){ last.className = "verdict warn"; last.textContent = "Nothing to decide yet."; }
+  else if(!cancels.length && !state.subs.some(function(s){ return s.decision === "Reduce"; })){
+    last.className = "verdict warn";
+    last.innerHTML = "Everything here is marked <b>Keep</b>. Be suspicious of that — mark the ones you would not re-buy today as Cancel and watch the recoverable number appear.";
+  } else {
+    last.className = "verdict ok";
+    last.innerHTML = "Acting on these decisions puts <b>" + money(t.recoverMonth, sym) + " back in your pocket every month</b> ("
+      + money(t.recoverYear, sym) + " a year). That is " + (cancels.length ? cancels.length + " cancellation" + (cancels.length>1?"s":"") + " and " : "")
+      + "a few downgrades — and it goes straight to your debt on the next tab.";
+  }
+}
+
+function buildSubRows(sym){
+  var tb = document.querySelector("#sub-tbl tbody");
+  tb.innerHTML = "";
+  state.subs.forEach(function(s){
+    var tr = document.createElement("tr");
+    var yr = annualOf(s.amount, s.cycle);
+    tr.innerHTML =
+      "<td><input type=\"text\" data-f=\"name\" value=\"" + esc(s.name) + "\" maxlength=\"60\" placeholder=\"Subscription\"></td>" +
+      "<td class=\"num\"><input type=\"number\" data-f=\"amount\" value=\"" + (s.amount || "") + "\" min=\"0\" step=\"0.01\" style=\"width:90px\"></td>" +
+      "<td><select data-f=\"cycle\" style=\"width:118px\">" + ["Weekly","Monthly","Quarterly","Every 6 months","Annual"].map(function(c){
+          return "<option" + (c === s.cycle ? " selected" : "") + ">" + c + "</option>"; }).join("") + "</select></td>" +
+      "<td class=\"num\" data-permo>" + (yr ? money(yr/12, sym) : "—") + "</td>" +
+      "<td class=\"num\" data-peryr>" + (yr ? money(yr, sym) : "—") + "</td>" +
+      "<td><select data-f=\"decision\" style=\"width:100px\">" + ["Keep","Review","Reduce","Cancel"].map(function(d){
+          return "<option" + (d === s.decision ? " selected" : "") + ">" + d + "</option>"; }).join("") + "</select></td>" +
+      "<td><button class=\"btn x\" data-del=\"" + s.id + "\" aria-label=\"Remove\">×</button></td>";
+    tb.appendChild(tr);
+    tr.querySelectorAll("[data-f]").forEach(function(el){
+      el.addEventListener("input", function(){
+        var f = el.dataset.f;
+        s[f] = (f === "amount") ? (Number(el.value)||0) : el.value;
+        var y2 = annualOf(s.amount, s.cycle);
+        var mo2 = tr.querySelector("[data-permo]"), yr2 = tr.querySelector("[data-peryr]");
+        if(mo2) mo2.textContent = y2 ? money(y2/12, sym) : "—";
+        if(yr2) yr2.textContent = y2 ? money(y2, sym) : "—";
+        renderSubsSummary(); renderDebtSummary(); renderPay(); renderPlan(); save();
+      });
+      el.addEventListener("change", function(){ el.dispatchEvent(new Event("input")); });
+    });
+    tr.querySelector("[data-del]").addEventListener("click", function(){
+      state.subs = state.subs.filter(function(x){ return x.id !== s.id; });
+      renderSubs(); renderPay(); renderDebt(); save();
+    });
+  });
+}
+
+/* ── render: debt ── */
+function renderDebt(){
+  buildDebtRows(state.symbol);
+  renderDebtSummary();
+}
+
+function buildDebtRows(sym){
+  var tb = document.querySelector("#debt-tbl tbody");
+  tb.innerHTML = "";
+  state.debts.forEach(function(d){
+    var tr = document.createElement("tr");
+    var intm = (Number(d.balance)||0) * (Number(d.apr)||0) / 1200;
+    tr.innerHTML =
+      "<td><input type=\"text\" data-f=\"name\" value=\"" + esc(d.name) + "\" placeholder=\"Card, loan, BNPL…\" maxlength=\"60\"></td>" +
+      "<td class=\"num\"><input type=\"number\" data-f=\"balance\" value=\"" + (d.balance || "") + "\" min=\"0\" step=\"10\" style=\"width:96px\"></td>" +
+      "<td class=\"num\"><input type=\"number\" data-f=\"apr\" value=\"" + (d.apr || "") + "\" min=\"0\" step=\"0.01\" style=\"width:72px\"></td>" +
+      "<td class=\"num\"><input type=\"number\" data-f=\"min\" value=\"" + (d.min || "") + "\" min=\"0\" step=\"5\" style=\"width:88px\"></td>" +
+      "<td class=\"num\" data-int>" + (intm ? money(intm, sym) : "—") + "</td>" +
+      "<td><button class=\"btn x\" data-del=\"" + d.id + "\" aria-label=\"Remove\">×</button></td>";
+    tb.appendChild(tr);
+    tr.querySelectorAll("[data-f]").forEach(function(el){
+      el.addEventListener("input", function(){
+        var f = el.dataset.f;
+        d[f] = (f === "name") ? el.value : (Number(el.value)||0);
+        var im = tr.querySelector("[data-int]");
+        var iv = (Number(d.balance)||0) * (Number(d.apr)||0) / 1200;
+        if(im) im.textContent = iv ? money(iv, sym) : "—";
+        renderDebtSummary(); renderPay(); save();
+      });
+    });
+    tr.querySelector("[data-del]").addEventListener("click", function(){
+      state.debts = state.debts.filter(function(x){ return x.id !== d.id; });
+      if(!state.debts.length) state.debts = [{id:nid(), name:"", balance:0, apr:0, min:0}];
+      renderDebt(); renderPay(); save();
+    });
+  });
+}
+
+function renderDebtSummary(){
+  var sym = state.symbol, dt = debtTotals();
+  document.getElementById("d-t-bal").textContent = money(dt.balance, sym);
+  document.getElementById("d-t-min").textContent = money(dt.min, sym);
+  document.getElementById("d-t-int").textContent = money(dt.interest, sym);
+  document.getElementById("use-cuts").value = subStats().recoverMonth ? (Math.round(subStats().recoverMonth*100)/100) : "";
+  var bud = budget();
+  document.getElementById("d-budget").textContent = dt.balance ? money(bud, sym) : "—";
+  document.getElementById("d-min").textContent = money(dt.min, sym);
+  document.getElementById("d-extra").textContent = money(bud - dt.min, sym);
+
+  var warn = document.getElementById("d-warn");
+  var bad = state.debts.filter(function(d){ return (Number(d.balance)||0) > 0 && (Number(d.min)||0) < (Number(d.balance)||0)*(Number(d.apr)||0)/1200; });
+  if(!dt.balance){ warn.className="verdict warn"; warn.textContent="Enter at least one balance above — that is all this table needs."; }
+  else if(bad.length){
+    warn.className = "verdict bad";
+    warn.innerHTML = "<b>" + bad.map(function(d){ return esc(d.name || "One account"); }).join(", ") + "</b> has a minimum smaller than the interest it owes. That balance grows every month, whatever else you do. Call the lender.";
+  } else if(!(Number(state.extra)||0) && !cutMonthly()){
+    warn.className = "verdict warn";
+    warn.textContent = "Minimums only. The date below is the worst case — add even $20 and watch what it does.";
+  } else {
+    warn.className = "verdict ok";
+    warn.textContent = "Every minimum covers its interest. The extra you are adding is what sets the date.";
+  }
+
+  var sn = plan("snowball"), av = plan("avalanche");
+  var start = new Date(); start.setDate(1);
+  fillMeth("sn", sn, "Snowball"), fillMeth("av", av, "Avalanche");
+  document.getElementById("m-snow").classList.toggle("win", !!(sn.months && av.months && (sn.totalInterest < av.totalInterest)));
+  document.getElementById("m-ava").classList.toggle("win", !!(sn.months && av.months && (av.totalInterest < sn.totalInterest)));
+
+  var v = document.getElementById("d-verdict");
+  if(!activeDebts().length){ v.className="verdict warn"; v.textContent="No balances to simulate yet."; }
+  else if(!sn.months && !av.months){
+    v.className = "verdict bad";
+    v.innerHTML = "<b>Neither plan finishes inside five years at this payment.</b> Raise the extra payment, or find one fixed cost to cut — the number moves fast at this end.";
+  } else {
+    var diff = Math.abs(sn.totalInterest - av.totalInterest);
+    var same = sn.months === av.months;
+    v.className = "verdict ok";
+    v.innerHTML = "The avalanche saves <b>" + money(diff, sym) + "</b> in interest"
+      + (same ? ", and both plans finish in the same month (" + sn.months + "). " : ", finishing " + (av.months < sn.months ? (sn.months - av.months) + " month(s) sooner. " : "later. "))
+      + (diff < 250 ? "On your numbers that is not worth switching methods for — take the plan you will actually keep." : "That is real money; the avalanche is worth the discipline.");
+  }
+  drawChart(sn, av);
+  renderChain(); renderPlan();
+}
+
+function fillMeth(pre, res, label){
+  var sym = state.symbol;
+  var start = new Date(); start.setDate(1);
+  document.getElementById(pre + "-months").textContent = res.months ? res.months + " months" : "over 60 months";
+  document.getElementById(pre + "-date").textContent = res.months ? fmtDate(addMonths(start, res.months)) : "—";
+  document.getElementById(pre + "-int").textContent = res.totalInterest ? money(res.totalInterest, sym) : "—";
+  var first = res.orderNames[0];
+  document.getElementById(pre + "-first").textContent = first ? trunc(first, 18) : "—";
+  var ol = document.getElementById(pre + "-order");
+  ol.innerHTML = res.orderNames.map(function(n, i){ return "<li>" + esc(n) + "</li>"; }).join("");
+}
+function trunc(s, n){ return s.length > n ? s.slice(0, n-1) + "…" : s; }
+function fmtDate(d){
+  var m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return m[d.getMonth()] + " " + d.getFullYear();
+}
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function drawChart(sn, av){
+  var box = document.getElementById("chart");
+  box.innerHTML = "";
+  if(!sn.rows.length) return;
+  var max = 0;
+  sn.rows.concat(av.rows).forEach(function(r){ if(r.total > max) max = r.total; });
+  if(max <= 0) return;
+  var n = Math.max(sn.rows.length, av.rows.length);
+  var step = Math.max(1, Math.ceil(n / 18));
+  for(var i=0;i<n;i+=step){
+    var a = sn.rows[i], b = av.rows[i];
+    var row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML = "<span class=\"muted\">" + (i+1) + "</span>" +
+      "<span class=\"track\"><span class=\"fill\" style=\"width:" + ((a?a.total:0)/max*100) + "%\"></span></span>" +
+      "<span class=\"track\"><span class=\"fill b\" style=\"width:" + ((b?b.total:0)/max*100) + "%\"></span></span>";
+    box.appendChild(row);
+  }
+}
+
+function renderChain(){
+  var sym = state.symbol, dt = debtTotals();
+  var ds = activeDebts();
+  var noCuts = simulate(ds, dt.min + (Number(state.extra)||0), "snowball");
+  var withCuts = simulate(ds, dt.min + (Number(state.extra)||0) + subStats().recoverMonth, "snowball");
+  var body = document.getElementById("chain-body");
+  body.innerHTML = "";
+  [["Minimums only", noCuts], ["Minimums + your extra", null], ["Everything, with the subscription cuts", withCuts]].forEach(function(pair, i){
+    var label = pair[0], res = pair[1];
+    if(i === 1) res = simulate(ds, dt.min + (Number(state.extra)||0), "snowball");
+    var tr = document.createElement("tr");
+    tr.innerHTML = "<td>" + label + "</td><td class=\"num\">" + money(res.budget, sym) + "</td>" +
+      "<td class=\"num\">" + (res.months ? res.months + " mo" : "60+") + "</td>" +
+      "<td class=\"num\">" + (res.totalInterest ? money(res.totalInterest, sym) : "—") + "</td>";
+    body.appendChild(tr);
+  });
+  var v = document.getElementById("chain-verdict");
+  if(!ds.length){ v.className="verdict warn"; v.textContent="Add your debts first."; return; }
+  var savedInt = noCuts.totalInterest - withCuts.totalInterest;
+  var savedMo = (noCuts.months && withCuts.months) ? noCuts.months - withCuts.months : null;
+  if(!subStats().recoverMonth){
+    v.className = "verdict warn";
+    v.textContent = "Mark a few subscriptions as Cancel or Reduce and this line will show what the cuts are worth in months and interest.";
+  } else {
+    v.className = "verdict ok";
+    v.innerHTML = "Cancelling what you marked is worth <b>" + money(subStats().recoverMonth, sym) + " a month</b>, which is <b>"
+      + money(savedInt, sym) + " of interest</b>" + (savedMo > 0 ? " and <b>" + savedMo + " months</b> of your life" : "")
+      + ". You are not budgeting harder — you are paying for the same life with less waste.";
+  }
+}
+
+function renderPlan(){
+  var sym = state.symbol, t = subStats(), dt = debtTotals();
+  document.getElementById("pl-year").textContent = perYear() ? money(perYear(), sym, 0) : "—";
+  document.getElementById("pl-subs").textContent = t.yearly ? money(t.yearly, sym, 0) : "—";
+  document.getElementById("pl-rec").textContent = money(t.recoverMonth, sym);
+  var pc = 0;
+  CATS.forEach(function(c){ pc += rowAmounts(c[2], c[0]).pc; });
+  document.getElementById("pl-left").textContent = money(perMonth() - pc*checks()/12, sym);
+  document.getElementById("pl-debt").textContent = dt.balance ? money(dt.balance, sym, 0) : "—";
+  var res = plan("snowball");
+  var start = new Date(); start.setDate(1);
+  document.getElementById("pl-date").textContent = res.months ? fmtDate(addMonths(start, res.months)) : "—";
+  document.getElementById("pl-int").textContent = res.totalInterest ? money(res.totalInterest, sym, 0) : "—";
+  var story = document.getElementById("pl-story");
+  if(!perYear() && !dt.balance){ story.className="verdict warn"; story.innerHTML="Fill in the first two tabs and this page writes your plan for you."; return; }
+  var bits = [];
+  if(perYear()) bits.push("You take home <b>" + money(perYear(), sym, 0) + "</b> a year.");
+  if(t.yearly) bits.push("<b>" + money(t.yearly, sym, 0) + "</b> of that is already spoken for by subscriptions (" + pct(t.share) + ").");
+  if(t.recoverMonth) bits.push("The cuts you chose free <b>" + money(t.recoverMonth, sym) + " a month</b>.");
+  if(res.months) bits.push("At <b>" + money(res.budget, sym) + "</b> a month against <b>" + money(dt.balance, sym, 0) + "</b> of debt, you are free in <b>" + res.months + " months</b> — " + fmtDate(addMonths(start, res.months)) + ".");
+  story.className = "verdict ok";
+  story.innerHTML = bits.join(" ");
+}
+
+function renderAll(){ renderPay(); renderSubs(); renderDebt(); renderChain(); renderPlan(); }
+
+/* ── CSV ── */
+function csvCell(v){
+  var s = (v === null || v === undefined) ? "" : String(v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function csvText(rows){ return rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n"); }
+function download(name, text){
+  var blob = new Blob(["\ufeff" + text], {type:"text/csv;charset=utf-8;"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+}
+function stamp(){ var d = new Date(); return d.getFullYear() + ("0"+(d.getMonth()+1)).slice(-2) + ("0"+d.getDate()).slice(-2); }
+
+function csvAll(){
+  var sym = state.symbol, rows = [["MoneyFlow plan", state.currency, stamp()], []];
+  rows.push(["Setting","Value"]);
+  rows.push(["Currency", state.currency]);
+  rows.push(["Pay frequency", state.freq + " (" + checks() + "/yr)"]);
+  rows.push(["Take-home per paycheck", Number(state.pay)||0]);
+  rows.push(["Monthly take-home", (perMonth()).toFixed(2)]);
+  rows.push(["Annual take-home", (perYear()).toFixed(2)]);
+  rows.push(["Split needs/wants/savings", state.split.needs + "/" + state.split.wants + "/" + state.split.save]);
+  rows.push([]);
+  rows.push(["Budget category","Bucket","Per paycheck","Per month","Per year"]);
+  CATS.forEach(function(c){
+    var a2 = rowAmounts(c[2], c[0]);
+    rows.push([c[0], c[1], a2.pc.toFixed(2), a2.mo.toFixed(2), (a2.mo*12).toFixed(2)]);
+  });
+  var t = subStats();
+  rows.push([]);
+  rows.push(["Subscriptions","Category","Amount","Billed","Per month","Per year","Decision","Recoverable/yr"]);
+  state.subs.forEach(function(s){
+    var a = annualOf(s.amount, s.cycle);
+    rows.push([s.name, "", Number(s.amount)||0, s.cycle, (a/12).toFixed(2), a.toFixed(2), s.decision, (a*recoverPct(s.decision)).toFixed(2)]);
+  });
+  rows.push(["Total subscriptions","","","", t.monthly.toFixed(2), t.yearly.toFixed(2),"", t.recoverYear.toFixed(2)]);
+  rows.push([]);
+  rows.push(["Debts","Balance","APR %","Minimum","Interest/mo"]);
+  state.debts.forEach(function(d){
+    if(!(Number(d.balance)||0)) return;
+    rows.push([d.name, Number(d.balance)||0, Number(d.apr)||0, Number(d.min)||0,
+      ((Number(d.balance)||0)*(Number(d.apr)||0)/1200).toFixed(2)]);
+  });
+  var dt = debtTotals();
+  rows.push(["Total debt", dt.balance.toFixed(2), "", dt.min.toFixed(2), dt.interest.toFixed(2)]);
+  rows.push([]);
+  rows.push(["Payoff simulation","Snowball","Avalanche"]);
+  var sn = plan("snowball"), av = plan("avalanche");
+  rows.push(["Monthly payment", sn.budget.toFixed(2), av.budget.toFixed(2)]);
+  rows.push(["Months to debt-free", sn.months || "60+", av.months || "60+"]);
+  rows.push(["Total interest", sn.totalInterest.toFixed(2), av.totalInterest.toFixed(2)]);
+  rows.push([]);
+  rows.push(["Month","Snowball balance","Avalanche balance"]);
+  var n = Math.max(sn.rows.length, av.rows.length);
+  for(var i=0;i<n;i++) rows.push([i+1, (sn.rows[i]?sn.rows[i].total:"").toFixed ? sn.rows[i].total.toFixed(2) : "", (av.rows[i]?av.rows[i].total:"").toFixed ? av.rows[i].total.toFixed(2) : ""]);
+  rows.push([]);
+  rows.push(["Generated by MoneyFlow free calculator — estimates only, not financial advice."]);
+  download("moneyflow-plan-" + stamp() + ".csv", csvText(rows));
+}
+function csvSubs(){
+  var rows = [["Subscription","Amount","Billed","Per month","Per year","Decision","Recoverable per year"]];
+  state.subs.forEach(function(s){
+    var a = annualOf(s.amount, s.cycle);
+    rows.push([s.name, Number(s.amount)||0, s.cycle, (a/12).toFixed(2), a.toFixed(2), s.decision, (a*recoverPct(s.decision)).toFixed(2)]);
+  });
+  var t = subStats();
+  rows.push(["TOTAL","","", t.monthly.toFixed(2), t.yearly.toFixed(2),"", t.recoverYear.toFixed(2)]);
+  download("moneyflow-subscriptions-" + stamp() + ".csv", csvText(rows));
+}
+function csvDebt(){
+  var rows = [["Month","Snowball balance","Snowball interest paid","Avalanche balance","Avalanche interest paid"]];
+  var sn = plan("snowball"), av = plan("avalanche");
+  var n = Math.max(sn.rows.length, av.rows.length);
+  for(var i=0;i<n;i++){
+    rows.push([i+1,
+      sn.rows[i] ? sn.rows[i].total.toFixed(2) : "", sn.rows[i] ? sn.rows[i].interestPaid.toFixed(2) : "",
+      av.rows[i] ? av.rows[i].total.toFixed(2) : "", av.rows[i] ? av.rows[i].interestPaid.toFixed(2) : ""]);
+  }
+  download("moneyflow-debt-schedule-" + stamp() + ".csv", csvText(rows));
+}
+
+/* ── wiring ── */
+function setCurrency(val){
+  var parts = val.split("|");
+  state.currency = parts[0]; state.symbol = parts[1];
+  renderAll(); save();
+}
+function tab(id){
+  ["pay","sub","debt","plan"].forEach(function(k){
+    var b = document.getElementById("tab-" + k), p = document.getElementById("p-" + k);
+    var on = (k === id);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    p.classList.toggle("on", on);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("tab-pay").addEventListener("click", function(){ tab("pay"); });
+document.getElementById("tab-sub").addEventListener("click", function(){ tab("sub"); });
+document.getElementById("tab-debt").addEventListener("click", function(){ tab("debt"); });
+document.getElementById("tab-plan").addEventListener("click", function(){ tab("plan"); });
+
+document.getElementById("freq").addEventListener("change", function(e){ state.freq = e.target.value; renderAll(); save(); });
+document.getElementById("pay").addEventListener("input", function(e){ state.pay = Number(e.target.value)||0; renderPay(); renderPlan(); save(); });
+document.getElementById("wage").addEventListener("input", function(e){ state.wage = Number(e.target.value)||0; renderSubs(); save(); });
+document.getElementById("cur").addEventListener("change", function(e){ setCurrency(e.target.value); });
+
+["needs","wants","save"].forEach(function(k){
+  document.getElementById("p-" + k).addEventListener("input", function(e){
+    state.split[k] = Number(e.target.value)||0;
+    renderPay(); save();
+  });
+});
+document.querySelectorAll(".preset").forEach(function(b){
+  b.addEventListener("click", function(){
+    var s = b.dataset.split.split(",").map(Number);
+    state.split = {needs:s[0], wants:s[1], save:s[2]};
+    document.getElementById("p-needs").value = s[0];
+    document.getElementById("p-wants").value = s[1];
+    document.getElementById("p-save").value = s[2];
+    renderPay(); save();
+  });
+});
+
+document.getElementById("chips").innerHTML = CHIPS.map(function(c, i){
+  return '<button class="chip" data-i="' + i + '">' + c[0] + "</button>";
+}).join("");
+document.querySelectorAll("#chips .chip").forEach(function(b){
+  b.addEventListener("click", function(){
+    var c = CHIPS[Number(b.dataset.i)];
+    state.subs.push({id:nid(), name:c[0], amount:c[1], cycle:c[2], decision:"Review"});
+    renderSubs(); renderPay(); renderDebt(); renderPlan(); save();
+  });
+});
+document.getElementById("n-add").addEventListener("click", function(){
+  var name = document.getElementById("n-name").value.trim() || "New subscription";
+  var amt = Number(document.getElementById("n-amt").value)||0;
+  var cyc = document.getElementById("n-cyc").value;
+  var dec = document.getElementById("n-dec").value;
+  state.subs.push({id:nid(), name:name, amount:amt, cycle:cyc, decision:dec});
+  document.getElementById("n-name").value = ""; document.getElementById("n-amt").value = "";
+  renderSubs(); renderPay(); renderDebt(); renderPlan(); save();
+});
+document.getElementById("sub-sort").addEventListener("click", function(){
+  state.subs.sort(function(a,b){ return annualOf(b.amount,b.cycle) - annualOf(a.amount,a.cycle); });
+  renderSubs(); save();
+});
+document.getElementById("d-add").addEventListener("click", function(){
+  state.debts.push({id:nid(), name:"", balance:0, apr:0, min:0});
+  renderDebt(); save();
+});
+document.getElementById("extra").addEventListener("input", function(e){
+  state.extra = Number(e.target.value)||0; renderDebt(); renderChain(); renderPlan(); renderPay(); save();
+});
+document.getElementById("apply-cuts").addEventListener("change", function(e){
+  state.applyCuts = e.target.checked; renderDebt(); renderChain(); renderPlan(); renderPay(); save();
+});
+document.getElementById("csv-all").addEventListener("click", csvAll);
+document.getElementById("csv-subs").addEventListener("click", csvSubs);
+document.getElementById("csv-debt").addEventListener("click", csvDebt);
+document.getElementById("print").addEventListener("click", function(){ window.print(); });
+document.getElementById("f-back").addEventListener("click", function(e){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); });
+
+document.getElementById("reset").addEventListener("click", function(){
+  if(!window.confirm("Clear everything on this page and start again? Your saved data in this browser will be removed.")) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state.pay = 0; state.wage = 0; state.extra = 0; state.subs = [];
+  state.debts = [{id:nid(), name:"", balance:0, apr:0, min:0}];
+  state.split = {needs:50, wants:30, save:20};
+  CATS.forEach(function(c){ state.cats[c[0]] = 0; });
+  document.getElementById("pay").value = ""; document.getElementById("wage").value = "";
+  document.getElementById("extra").value = "";
+  document.getElementById("p-needs").value = 50; document.getElementById("p-wants").value = 30; document.getElementById("p-save").value = 20;
+  renderAll(); save();
+});
+
+document.getElementById("demo").addEventListener("click", function(){
+  if(!window.confirm("Load the example household? This replaces what you have typed here.")) return;
+  state.currency = "USD"; state.symbol = "$";
+  document.getElementById("cur").value = "USD|$";
+  state.freq = "biweekly"; document.getElementById("freq").value = "biweekly";
+  state.pay = 1940; document.getElementById("pay").value = 1940;
+  state.wage = 24.5; document.getElementById("wage").value = 24.5;
+  state.split = {needs:50, wants:30, save:20};
+  document.getElementById("p-needs").value = 50;
+  document.getElementById("p-wants").value = 30;
+  document.getElementById("p-save").value = 20;
+  state.extra = 150; document.getElementById("extra").value = 150;
+  var demoCats = {"Rent / mortgage":530,"Utilities":75,"Groceries":200,"Transport":55,"Insurance":40,
+    "Phone & internet":25,"Other essentials":25,"Dining out & coffee":80,"Shopping & clothes":40,
+    "Entertainment & hobbies":30,"Personal care":20,"Gifts & giving":15,"Travel":25,"Other fun":15,
+    "Emergency fund":60,"Savings goal":70,"Investing":45,"Retirement":25};
+  CATS.forEach(function(c){ state.cats[c[0]] = demoCats[c[0]] || 0; });
+  state.subs = [
+    {name:"Netflix Standard", amount:19.99, cycle:"Monthly", decision:"Keep"},
+    {name:"Spotify Premium", amount:12.99, cycle:"Monthly", decision:"Keep"},
+    {name:"Amazon Prime", amount:139, cycle:"Annual", decision:"Keep"},
+    {name:"Disney+", amount:11.99, cycle:"Monthly", decision:"Cancel"},
+    {name:"Hulu", amount:9.99, cycle:"Monthly", decision:"Cancel"},
+    {name:"ChatGPT Plus", amount:20, cycle:"Monthly", decision:"Keep"},
+    {name:"Adobe Photography", amount:9.99, cycle:"Monthly", decision:"Cancel"},
+    {name:"Gym membership", amount:39.99, cycle:"Monthly", decision:"Reduce"},
+    {name:"iCloud+ 200GB", amount:2.99, cycle:"Monthly", decision:"Keep"},
+    {name:"NYT All Access", amount:25, cycle:"Monthly", decision:"Reduce"},
+    {name:"Duolingo Super", amount:12.99, cycle:"Monthly", decision:"Cancel"},
+    {name:"Car wash club", amount:34.99, cycle:"Monthly", decision:"Cancel"}
+  ].map(function(s){ s.id = nid(); return s; });
+  state.debts = [
+    {name:"Visa — everyday card", balance:4820, apr:24.99, min:145},
+    {name:"Store card — furniture", balance:1240, apr:29.99, min:45},
+    {name:"Car loan", balance:11300, apr:7.49, min:268},
+    {name:"Student loan", balance:8950, apr:5.5, min:120}
+  ].map(function(d){ d.id = nid(); return d; });
+  renderAll(); save();
+});
+
+/* boot */
+var had = load();
+document.getElementById("cur").value = state.currency + "|" + state.symbol;
+document.getElementById("freq").value = state.freq;
+document.getElementById("pay").value = state.pay || "";
+document.getElementById("wage").value = state.wage || "";
+document.getElementById("extra").value = state.extra || "";
+document.getElementById("p-needs").value = state.split.needs;
+document.getElementById("p-wants").value = state.split.wants;
+document.getElementById("p-save").value = state.split.save;
+document.getElementById("apply-cuts").checked = state.applyCuts !== false;
+if(!had) document.getElementById("saved").textContent = "Nothing saved yet";
+renderAll();
+})();
+</script>
+</body>
+</html>

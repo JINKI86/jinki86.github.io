@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instant Freelance Invoice &amp; Quarterly Tax Estimator — SoloBiz</title>
+<meta name="description" content="Free invoice maker and quarterly tax estimator for freelancers and solo businesses. Build a clean USD/EUR/GBP/KRW invoice, print or save it as PDF, and see how much of it belongs to the tax office. No sign-up, nothing leaves your browser.">
+<meta property="og:title" content="Instant Freelance Invoice &amp; Quarterly Tax Estimator">
+<meta property="og:description" content="A clean invoice plus a tax reserve number, in one screen. Free, private, works offline.">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --ink:#0f172a;
+    --ink-2:#334155;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --line-2:#cbd5e1;
+    --bg:#f6f8fa;
+    --card:#ffffff;
+    --accent:#0f766e;
+    --accent-d:#0b5c55;
+    --accent-soft:#e6f4f1;
+    --warn:#b45309;
+    --warn-soft:#fef6e7;
+    --radius:12px;
+    --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    font-size:15px;line-height:1.5;
+  }
+  h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+  a{color:var(--accent-d)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);
+    backdrop-filter:saturate(150%) blur(8px);border-bottom:1px solid var(--line);
+  }
+  .topbar-in{display:flex;align-items:center;gap:18px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+  .brand-mark{
+    width:30px;height:30px;border-radius:8px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-size:14px;font-weight:700
+  }
+  .brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:0}
+  .tabs{display:flex;gap:4px;margin-left:8px;background:#eef2f6;padding:3px;border-radius:10px}
+  .tab{
+    border:0;background:transparent;color:var(--ink-2);font:inherit;font-size:14px;font-weight:600;
+    padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap
+  }
+  .tab[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+  .topbar .spacer{flex:1}
+  .topbar-actions{display:flex;gap:8px;align-items:center}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    font:inherit;font-size:14px;font-weight:600;border-radius:10px;padding:9px 15px;cursor:pointer;
+    border:1px solid var(--line-2);background:#fff;color:var(--ink);display:inline-flex;
+    align-items:center;gap:7px;transition:background .15s,border-color .15s
+  }
+  .btn:hover{background:#f8fafc;border-color:#94a3b8}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-d);border-color:var(--accent-d)}
+  .btn-ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+  .btn-ghost:hover{background:#eef2f6}
+  .btn-sm{padding:6px 11px;font-size:13px;border-radius:8px}
+  .btn-danger{color:#b91c1c}
+  .btn-icon{padding:7px 9px}
+
+  /* ---------- layout ---------- */
+  main{padding:26px 0 60px}
+  .page{display:none}
+  .page.is-active{display:block}
+  .hero{margin:0 0 20px}
+  .hero h1{font-size:26px;line-height:1.25}
+  .hero p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+  .cols{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:22px;align-items:start}
+
+  /* ---------- form ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .panel-body{padding:18px}
+  .form-panel{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow:auto}
+  .form-panel::-webkit-scrollbar{width:10px}
+  .form-panel::-webkit-scrollbar-thumb{background:#d7dee7;border-radius:10px;border:3px solid #fff}
+  fieldset{border:0;padding:0;margin:0 0 18px}
+  fieldset:last-child{margin-bottom:0}
+  legend{
+    font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:0 0 8px
+  }
+  .field{margin:0 0 10px}
+  .field:last-child{margin-bottom:0}
+  .row{display:grid;gap:10px}
+  .row.two{grid-template-columns:1fr 1fr}
+  .row.three{grid-template-columns:1fr 1fr 1fr}
+  label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:4px}
+  input[type=text],input[type=email],input[type=number],input[type=date],select,textarea{
+    width:100%;font:inherit;font-size:14px;color:var(--ink);background:#fff;
+    border:1px solid var(--line-2);border-radius:9px;padding:8px 10px;transition:border-color .15s,box-shadow .15s
+  }
+  textarea{resize:vertical;min-height:64px;line-height:1.45}
+  input:focus,select:focus,textarea:focus{
+    outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.14)
+  }
+  input::placeholder,textarea::placeholder{color:#9aa7b6}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+  .inline{display:flex;gap:8px;align-items:center}
+  .inline > *{min-width:0}
+
+  /* line items editor */
+  .items{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .item-row{display:grid;grid-template-columns:1fr 62px 90px 26px;gap:6px;padding:7px;border-bottom:1px solid var(--line);align-items:start}
+  .item-row:last-child{border-bottom:0}
+  .item-row .amt{
+    font-family:var(--mono);font-size:12.5px;color:var(--ink-2);text-align:right;padding-top:9px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+  }
+  .item-row input{padding:7px 8px;font-size:13.5px}
+  .item-row .del{
+    border:0;background:transparent;color:#94a3b8;cursor:pointer;font-size:16px;line-height:1;
+    padding:8px 2px;border-radius:6px
+  }
+  .item-row .del:hover{color:#b91c1c;background:#fef2f2}
+  .item-head{
+    display:grid;grid-template-columns:1fr 62px 90px 26px;gap:6px;padding:6px 7px;
+    background:#f8fafc;border-bottom:1px solid var(--line);font-size:10.5px;font-weight:700;
+    letter-spacing:.06em;text-transform:uppercase;color:var(--muted)
+  }
+  .item-head span:nth-child(2),.item-head span:nth-child(3){text-align:right}
+  .items-foot{padding:7px;background:#fbfcfd}
+
+  /* ---------- invoice paper ---------- */
+  .preview{position:sticky;top:80px}
+  .paper{
+    background:#fff;border:1px solid var(--line);border-radius:6px;
+    box-shadow:0 2px 4px rgba(15,23,42,.05),0 18px 40px -12px rgba(15,23,42,.16);
+    padding:44px 46px 38px;position:relative;overflow:hidden;color:#111
+  }
+  .paper-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:30px}
+  .issuer{display:flex;gap:12px;align-items:flex-start;min-width:0}
+  .logo{
+    width:46px;height:46px;border-radius:8px;flex:none;display:grid;place-items:center;
+    background:#0f172a;color:#fff;font-weight:700;font-size:17px;letter-spacing:.02em;overflow:hidden
+  }
+  .logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .issuer-name{font-size:16.5px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+  .issuer-meta{font-size:11.5px;color:#52606d;line-height:1.5;margin-top:2px;white-space:pre-line}
+  .doc-title{text-align:right;flex:none}
+  .doc-title h2{font-size:26px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#0f172a;line-height:1}
+  .doc-no{font-family:var(--mono);font-size:11.5px;color:#52606d;margin-top:6px}
+  .stamp{
+    position:absolute;right:38px;top:150px;transform:rotate(-9deg);
+    border:3px solid rgba(15,118,110,.55);color:rgba(15,118,110,.75);
+    font-size:26px;font-weight:800;letter-spacing:.16em;padding:6px 14px;border-radius:6px;
+    display:none;pointer-events:none
+  }
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-bottom:26px}
+  .party-label{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8b97a5;font-weight:700;margin-bottom:5px}
+  .party-name{font-weight:650;font-size:13.5px;line-height:1.35}
+  .party-meta{font-size:11.5px;color:#52606d;line-height:1.55;white-space:pre-line;margin-top:1px}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:1px solid #e6eaef;border-bottom:1px solid #e6eaef;padding:11px 0;margin-bottom:8px}
+  .meta-grid .k{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b97a5;font-weight:700}
+  .meta-grid .v{font-size:12.5px;font-weight:600;margin-top:2px}
+  table.inv{width:100%;border-collapse:collapse;margin:14px 0 0}
+  table.inv th{
+    font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b97a5;font-weight:700;
+    text-align:left;padding:0 0 8px;border-bottom:1.5px solid #0f172a
+  }
+  table.inv th.num,table.inv td.num{text-align:right;font-variant-numeric:tabular-nums}
+  table.inv td{padding:9px 0;border-bottom:1px solid #eef1f4;font-size:12.5px;vertical-align:top}
+  table.inv td.desc{white-space:pre-line;padding-right:14px}
+  table.inv tr:last-child td{border-bottom:0}
+  .totals{display:flex;justify-content:flex-end;margin-top:14px}
+  .totals-box{width:min(300px,100%)}
+  .t-row{display:flex;justify-content:space-between;gap:16px;padding:4px 0;font-size:12.5px;color:#3d4a58}
+  .t-row .v{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .t-row.rule{border-top:1px solid #e6eaef;margin-top:5px;padding-top:8px}
+  .t-row.total{font-size:15px;font-weight:700;color:#0f172a;border-top:1.5px solid #0f172a;margin-top:5px;padding-top:8px}
+  .t-row.due{font-size:14px;font-weight:700;color:var(--accent-d);background:#f2faf8;margin-top:7px;padding:8px 10px;border-radius:6px}
+  .paper-foot{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;margin-top:26px;padding-top:16px;border-top:1px solid #e6eaef}
+  .paper-foot h4{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:#8b97a5;margin-bottom:5px}
+  .paper-foot p{margin:0;font-size:11.5px;color:#52606d;line-height:1.55;white-space:pre-line}
+  .thanks{font-size:12px;font-weight:600;color:#0f172a;margin-top:16px}
+
+  /* ---------- results / tax ---------- */
+  .stack{display:grid;gap:16px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:var(--shadow)}
+  .card .k{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .card .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}
+  .card .s{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .card.accent{background:var(--accent-soft);border-color:#bfe3dc}
+  .card.accent .v{color:var(--accent-d)}
+  table.sum{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.sum th{text-align:left;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:8px 0;border-bottom:1px solid var(--line)}
+  table.sum td{padding:8px 0;border-bottom:1px solid #eef1f4}
+  table.sum td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.sum tr.strong td{font-weight:700;color:var(--ink);border-bottom:0;padding-top:10px}
+  table.sum tr.sub td{color:var(--muted);font-size:12.5px}
+  .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#eef1f4;margin:10px 0 6px}
+  .bar span{display:block;height:100%}
+  .bar .keep{background:var(--accent)}
+  .bar .tax{background:#f59e0b}
+  .legend{display:flex;gap:14px;font-size:11.5px;color:var(--ink-2);flex-wrap:wrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:5px;vertical-align:1px}
+  .note{background:var(--warn-soft);border:1px solid #f3dfb5;color:#7c4a06;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.5}
+  .quiet{font-size:12px;color:var(--muted)}
+  details.disclose{border:1px solid var(--line);border-radius:10px;background:#fff}
+  details.disclose summary{cursor:pointer;padding:12px 15px;font-weight:600;font-size:13.5px;list-style:none}
+  details.disclose summary::-webkit-details-marker{display:none}
+  details.disclose summary::before{content:"＋";margin-right:8px;color:var(--muted);font-weight:700}
+  details.disclose[open] summary::before{content:"−"}
+  details.disclose .d-body{padding:0 15px 15px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+  code{font-family:var(--mono);font-size:12px;background:#f1f5f9;padding:1px 5px;border-radius:4px}
+
+  .site-foot{border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:12px}
+  .site-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1080px){
+    .cols{grid-template-columns:1fr}
+    .form-panel,.preview{position:static;max-height:none}
+    .paper{padding:32px 26px}
+    .cards{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:720px){
+    body{font-size:14.5px}
+    .topbar-in{height:auto;padding:10px 0;flex-wrap:wrap;gap:10px}
+    .tabs{order:3;width:100%;margin-left:0}
+    .tab{flex:1;text-align:center}
+    .topbar-actions .btn span{display:none}
+    .hero h1{font-size:22px}
+    .paper{padding:24px 18px}
+    .parties,.paper-foot,.meta-grid{grid-template-columns:1fr;gap:12px}
+    .doc-title h2{font-size:20px}
+    .cards{grid-template-columns:1fr}
+    .item-row{grid-template-columns:1fr 52px 78px 24px}
+    .item-head{grid-template-columns:1fr 52px 78px 24px}
+  }
+
+  /* ---------- print ---------- */
+  @page{size:A4;margin:12mm}
+  @media print{
+    html,body{background:#fff !important}
+    body{font-size:11pt}
+    .topbar,.site-foot,.form-panel,.no-print,.hero,.tax-only{display:none !important}
+    main{padding:0}
+    .wrap{max-width:none;padding:0}
+    .cols{display:block}
+    .paper{
+      border:0;border-radius:0;box-shadow:none;padding:0;width:100%;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact
+    }
+    table.inv tr,.totals,.paper-foot{break-inside:avoid}
+    .page-break{break-before:page}
+    a{color:inherit;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar no-print">
+  <div class="wrap topbar-in">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">SB</div>
+      <div>SoloBiz<small>Freelance finance kit</small></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" id="tab-invoice" aria-selected="true" aria-controls="page-invoice" data-page="invoice">Invoice</button>
+      <button class="tab" role="tab" id="tab-tax" aria-selected="false" aria-controls="page-tax" data-page="tax">Quarterly tax</button>
+    </div>
+    <div class="spacer"></div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm btn-ghost" id="btn-sample" type="button" title="Load a filled example">Example</button>
+      <button class="btn btn-sm btn-ghost" id="btn-clearinv" type="button" title="Start a blank invoice">New</button>
+      <button class="btn btn-sm btn-primary" id="btn-print" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+        <span>Print / PDF</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= INVOICE ================= -->
+  <section class="page is-active" id="page-invoice" role="tabpanel" aria-labelledby="tab-invoice">
+    <div class="hero">
+      <h1>Invoice in a minute. Tax set-aside in the same screen.</h1>
+      <p>Type on the left, the invoice on the right is what your client gets. Nothing is uploaded: every field stays in this browser. Use <strong>Print / PDF</strong> and choose “Save as PDF”.</p>
+    </div>
+
+    <div class="cols">
+      <!-- ---------------- form ---------------- -->
+      <div class="panel form-panel no-print">
+        <div class="panel-body">
+
+          <fieldset>
+            <legend>Your business</legend>
+            <div class="field">
+              <label for="issuerName">Your name</label>
+              <input type="text" id="issuerName" placeholder="Alex Rivera" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="issuerBiz">Business name <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input type="text" id="issuerBiz" placeholder="Rivera Design Studio">
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="issuerEmail">Email</label>
+                <input type="email" id="issuerEmail" placeholder="hello@rivera.design">
+              </div>
+              <div class="field">
+                <label for="issuerTaxId">Tax ID / VAT <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+                <input type="text" id="issuerTaxId" placeholder="GB123456789">
+              </div>
+            </div>
+            <div class="field">
+              <label for="issuerAddr">Address</label>
+              <textarea id="issuerAddr" rows="2" placeholder="12 Mill Lane&#10;Manchester M4 1AB&#10;United Kingdom"></textarea>
+            </div>
+            <div class="field">
+              <label for="logoFile">Logo <span style="font-weight:400;color:var(--muted)">(optional, PNG/JPG)</span></label>
+              <div class="inline">
+                <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="font-size:12px">
+                <button class="btn btn-sm btn-ghost" id="btn-logo-clear" type="button">Clear</button>
+              </div>
+              <div class="hint">Without a logo we use your initials. The image is stored only in this browser.</div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Bill to</legend>
+            <div class="field">
+              <label for="clientName">Client contact</label>
+              <input type="text" id="clientName" placeholder="Jordan Lee">
+            </div>
+            <div class="field">
+              <label for="clientCo">Company</label>
+              <input type="text" id="clientCo" placeholder="Northwind Labs Ltd">
+            </div>
+            <div class="field">
+              <label for="clientAddr">Address</label>
+              <textarea id="clientAddr" rows="2" placeholder="88 Harbour Street&#10;Dublin D02 X285&#10;Ireland"></textarea>
+            </div>
+            <div class="field">
+              <label for="clientEmail">Email <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input type="email" id="clientEmail" placeholder="ap@northwindlabs.com">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Invoice details</legend>
+            <div class="row two">
+              <div class="field">
+                <label for="invNo">Invoice number</label>
+                <input type="text" id="invNo" placeholder="INV-2026-001">
+              </div>
+              <div class="field">
+                <label for="currency">Currency</label>
+                <select id="currency">
+                  <option value="USD">USD — US dollar</option>
+                  <option value="EUR">EUR — euro</option>
+                  <option value="GBP">GBP — pound sterling</option>
+                  <option value="KRW">KRW — Korean won</option>
+                  <option value="CAD">CAD — Canadian dollar</option>
+                  <option value="AUD">AUD — Australian dollar</option>
+                </select>
+              </div>
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="issueDate">Issue date</label>
+                <input type="date" id="issueDate">
+              </div>
+              <div class="field">
+                <label for="terms">Payment terms</label>
+                <select id="terms">
+                  <option value="0">Due on receipt</option>
+                  <option value="7">Net 7</option>
+                  <option value="14" selected>Net 14</option>
+                  <option value="30">Net 30</option>
+                  <option value="45">Net 45</option>
+                  <option value="60">Net 60</option>
+                  <option value="custom">Custom date…</option>
+                </select>
+              </div>
+            </div>
+            <div class="field" id="dueWrap" hidden>
+              <label for="dueDate">Due date</label>
+              <input type="date" id="dueDate">
+            </div>
+            <div class="field">
+              <label for="poRef">Reference / PO <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input type="text" id="poRef" placeholder="Project: brand refresh, phase 2">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Line items</legend>
+            <div class="items">
+              <div class="item-head"><span>Description</span><span>Qty</span><span>Rate</span><span></span></div>
+              <div id="itemRows"></div>
+              <div class="items-foot">
+                <button class="btn btn-sm" id="btn-additem" type="button">+ Add line</button>
+              </div>
+            </div>
+            <div class="hint">Use one line for a fixed fee: qty 1, rate = the fee. Set qty to hours or units when you bill by time.</div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Discount &amp; tax</legend>
+            <div class="row two">
+              <div class="field">
+                <label for="taxRate">Tax rate %</label>
+                <input type="number" id="taxRate" min="0" max="100" step="0.1" value="0" inputmode="decimal">
+                <div class="hint" id="taxRateHint">VAT, GST or sales tax — 0 if you do not charge it.</div>
+              </div>
+              <div class="field">
+                <label for="taxLabel">Tax label</label>
+                <input type="text" id="taxLabel" value="VAT" maxlength="12">
+              </div>
+            </div>
+            <div class="row two">
+              <div class="field">
+                <label for="discount">Discount</label>
+                <input type="number" id="discount" min="0" step="0.01" value="0" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="discountType">Discount type</label>
+                <select id="discountType">
+                  <option value="percent">% of subtotal</option>
+                  <option value="amount">Fixed amount</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="paid">Already paid / deposit <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input type="number" id="paid" min="0" step="0.01" value="0" inputmode="decimal">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Payment &amp; notes</legend>
+            <div class="field">
+              <label for="payDetails">How to pay</label>
+              <textarea id="payDetails" rows="3" placeholder="Bank: Example Bank&#10;IBAN: GB00 EXAM 0000 0000 0000 00&#10;SWIFT/BIC: EXAMGB2L&#10;Or pay by card: pay.example.com/alex"></textarea>
+            </div>
+            <div class="field">
+              <label for="notes">Note to the client <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <textarea id="notes" rows="2" placeholder="Thanks Jordan — this covers the discovery and the first two design rounds."></textarea>
+            </div>
+            <div class="field">
+              <label for="signoff">Sign-off line</label>
+              <input type="text" id="signoff" value="Thank you for your business." maxlength="80">
+            </div>
+          </fieldset>
+
+        </div>
+      </div>
+
+      <!-- ---------------- preview ---------------- -->
+      <div class="preview">
+        <div class="paper" id="paper">
+          <div class="stamp" id="stamp" aria-hidden="true">PAID</div>
+          <div class="paper-top">
+            <div class="issuer">
+              <div class="logo" id="logoBox">AR</div>
+              <div style="min-width:0">
+                <div class="issuer-name" id="pvIssuerName">Your name</div>
+                <div class="issuer-meta" id="pvIssuerMeta"></div>
+              </div>
+            </div>
+            <div class="doc-title">
+              <h2>Invoice</h2>
+              <div class="doc-no" id="pvInvNo">INV-0001</div>
+            </div>
+          </div>
+
+          <div class="parties">
+            <div>
+              <div class="party-label">Billed to</div>
+              <div class="party-name" id="pvClientName">Client name</div>
+              <div class="party-meta" id="pvClientMeta"></div>
+            </div>
+            <div>
+              <div class="party-label">From</div>
+              <div class="party-name" id="pvIssuerName2">Your name</div>
+              <div class="party-meta" id="pvIssuerMeta2"></div>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div><div class="k">Invoice no.</div><div class="v" id="pvMetaNo">INV-0001</div></div>
+            <div><div class="k">Issue date</div><div class="v" id="pvIssue">—</div></div>
+            <div><div class="k">Due date</div><div class="v" id="pvDue">—</div></div>
+          </div>
+
+          <table class="inv">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="num" id="thQty">Qty</th>
+                <th class="num" id="thRate">Rate</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="pvItems">
+              <tr><td class="desc">Your first line item</td><td class="num" id="x">1</td><td class="num">—</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+
+          <div class="totals">
+            <div class="totals-box">
+              <div class="t-row"><span>Subtotal</span><span class="v" id="pvSubtotal">—</span></div>
+              <div class="t-row" id="pvDiscountRow" hidden><span>Discount</span><span class="v" id="pvDiscount">—</span></div>
+              <div class="t-row" id="pvTaxRow"><span id="pvTaxLabel">VAT</span><span class="v" id="pvTax">—</span></div>
+              <div class="t-row total"><span>Total</span><span class="v" id="pvTotal">—</span></div>
+              <div class="t-row" id="pvPaidRow" hidden><span>Paid</span><span class="v" id="pvPaid">—</span></div>
+              <div class="t-row due" id="pvDueRow"><span>Amount due</span><span class="v" id="pvBalance">—</span></div>
+            </div>
+          </div>
+
+          <div class="paper-foot">
+            <div>
+              <h4>Payment details</h4>
+              <p id="pvPay">—</p>
+            </div>
+            <div>
+              <h4>Notes</h4>
+              <p id="pvNotes">—</p>
+            </div>
+          </div>
+          <div class="thanks" id="pvSignoff">Thank you for your business.</div>
+        </div>
+
+        <div class="panel no-print" style="margin-top:14px">
+          <div class="panel-body" style="display:grid;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+              <div>
+                <div class="k" style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Set aside for tax</div>
+                <div style="font-size:23px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums" id="asideAmount">—</div>
+              </div>
+              <div style="text-align:right">
+                <div class="s" style="font-size:11.5px;color:var(--muted)">You keep</div>
+                <div style="font-size:15px;font-weight:650;font-variant-numeric:tabular-nums" id="keepAmount">—</div>
+              </div>
+            </div>
+            <div class="bar" aria-hidden="true"><span class="keep" id="barKeep" style="width:87%"></span><span class="tax" id="barTax" style="width:13%"></span></div>
+            <div class="quiet">Reserve rate <strong id="asideRate">—</strong> of every invoice, from your <a href="#" id="link-to-tax">quarterly tax estimate</a>. Change the country or income there and this number follows.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAX ================= -->
+  <section class="page" id="page-tax" role="tabpanel" aria-labelledby="tab-tax">
+    <div class="hero">
+      <h1>Quarterly tax estimate</h1>
+      <p>Turn a year of freelance income into a per-quarter number you can actually put in a savings account. Rates are 2026 defaults for your country — every one of them is editable, and the maths is shown so you can check it.</p>
+    </div>
+
+    <div class="cols">
+      <div class="panel form-panel no-print">
+        <div class="panel-body">
+          <fieldset>
+            <legend>Where you file</legend>
+            <div class="field">
+              <label for="preset">Country</label>
+              <select id="preset"></select>
+              <div class="hint" id="presetNote"></div>
+            </div>
+            <div class="field">
+              <label for="status">Filing status</label>
+              <select id="status"></select>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>The year</legend>
+            <div class="field">
+              <label for="gross">Gross freelance income <span style="font-weight:400;color:var(--muted)" id="grossCur">(USD)</span></label>
+              <input type="number" id="gross" min="0" step="100" value="80000" inputmode="decimal">
+              <div class="hint">Everything you invoice before expenses. Use last year's total, or this year × 12 ÷ months so far.</div>
+            </div>
+            <div class="field">
+              <label for="expenses">Deductible business expenses</label>
+              <input type="number" id="expenses" min="0" step="100" value="5000" inputmode="decimal">
+              <div class="hint">Software, hardware, coworking, contract help, bank fees, a share of home and internet.</div>
+            </div>
+            <div class="field">
+              <label for="otherIncome">Other income already taxed at source <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input type="number" id="otherIncome" min="0" step="100" value="0" inputmode="decimal">
+              <div class="hint">A salary or pension. It does not get taxed again — it only pushes your freelance profit into higher bands.</div>
+            </div>
+            <div class="field">
+              <label for="extraRate">Extra social / other tax rate % <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+              <input type="number" id="extraRate" min="0" max="60" step="0.1" value="0" inputmode="decimal">
+              <div class="hint">State income tax, regional health insurance, national pension — anything the preset does not include.</div>
+            </div>
+          </fieldset>
+
+          <fieldset id="customWrap" hidden>
+            <legend>Your own rates</legend>
+            <div class="field">
+              <label for="custAllow">Tax-free allowance</label>
+              <input type="number" id="custAllow" min="0" step="100" value="0" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="custSocial">Social contribution rate % of profit</label>
+              <input type="number" id="custSocial" min="0" max="80" step="0.1" value="0" inputmode="decimal">
+            </div>
+            <label>Income tax bands <span style="font-weight:400;color:var(--muted)">(up to · rate %)</span></label>
+            <div class="row two" style="margin-bottom:8px">
+              <input type="number" id="custB1" placeholder="50000" step="1000" aria-label="Band 1 upper limit">
+              <input type="number" id="custR1" placeholder="15" step="0.5" aria-label="Band 1 rate">
+            </div>
+            <div class="row two" style="margin-bottom:8px">
+              <input type="number" id="custB2" placeholder="120000" step="1000" aria-label="Band 2 upper limit">
+              <input type="number" id="custR2" placeholder="25" step="0.5" aria-label="Band 2 rate">
+            </div>
+            <div class="row two">
+              <input type="number" id="custB3" placeholder="leave empty = no limit" step="1000" aria-label="Band 3 upper limit">
+              <input type="number" id="custR3" placeholder="35" step="0.5" aria-label="Band 3 rate">
+            </div>
+          </fieldset>
+
+          <div class="note" style="margin-top:4px">This is an estimate to size your savings, not tax advice. Rules, thresholds and your own deductions change the final bill — check with a local accountant before you rely on it.</div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="cards">
+          <div class="card accent">
+            <div class="k">Reserve per quarter</div>
+            <div class="v" id="rQuarter">—</div>
+            <div class="s" id="rQuarterSub">—</div>
+          </div>
+          <div class="card">
+            <div class="k">Set aside per invoice</div>
+            <div class="v" id="rRate">—</div>
+            <div class="s">of every invoice you send</div>
+          </div>
+          <div class="card">
+            <div class="k">You keep</div>
+            <div class="v" id="rTake">—</div>
+            <div class="s">after expenses and tax</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <div class="bar" aria-hidden="true"><span class="keep" id="tbarKeep" style="width:80%"></span><span class="tax" id="tbarTax" style="width:20%"></span></div>
+            <div class="legend">
+              <span><i class="dot" style="background:var(--accent)"></i>You keep <strong id="lgKeep">—</strong></span>
+              <span><i class="dot" style="background:#f59e0b"></i>Tax &amp; contributions <strong id="lgTax">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <h3 style="font-size:15px;margin-bottom:10px">Where the money goes</h3>
+            <table class="sum">
+              <tbody>
+                <tr><td>Gross freelance income</td><td class="num" id="sGross">—</td></tr>
+                <tr><td>Business expenses</td><td class="num" id="sExp">—</td></tr>
+                <tr class="strong"><td>Net profit</td><td class="num" id="sProfit">—</td></tr>
+                <tr class="sub"><td>Self-employment / social contributions</td><td class="num" id="sSocial">—</td></tr>
+                <tr class="sub"><td>Income tax</td><td class="num" id="sIncome">—</td></tr>
+                <tr class="strong"><td>Total tax and contributions</td><td class="num" id="sTotal">—</td></tr>
+                <tr class="sub"><td>Effective rate on gross income</td><td class="num" id="sRate">—</td></tr>
+                <tr class="strong"><td>Take-home after tax</td><td class="num" id="sTake">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <h3 style="font-size:15px;margin-bottom:2px">Payment schedule</h3>
+            <p class="quiet" style="margin:0 0 10px" id="schedNote">—</p>
+            <table class="sum">
+              <thead><tr><th>Instalment</th><th style="text-align:right">Due</th><th style="text-align:right">Amount</th><th style="text-align:right">Running</th></tr></thead>
+              <tbody id="schedBody"></tbody>
+            </table>
+            <p class="quiet" style="margin:10px 0 0" id="schedFoot"></p>
+          </div>
+        </div>
+
+        <details class="disclose">
+          <summary>How this is calculated</summary>
+          <div class="d-body">
+            <p><strong>1. Net profit</strong> = gross income − deductible expenses.</p>
+            <p><strong>2. Contributions</strong> come first because they change the tax base. The US applies 15.3% to 92.35% of net profit ($184,500 Social Security cap for 2026, plus 0.9% additional Medicare above $200,000 single / $250,000 joint) and half of it is deductible. The UK applies Class 4 NIC at 6% between £12,570 and £50,270 and 2% above. Australia has no compulsory self-employed contribution; Korea withholds 3.3% at source.</p>
+            <p><strong>3. Taxable income</strong> = net profit − the deductible half of contributions − your allowance. The UK personal allowance tapers by £1 for every £2 above £100,000.</p>
+            <p><strong>4. Income tax</strong> is marginal: each band is taxed at its own rate, and Korea adds local income tax equal to 10% of the national tax. Australia adds the 2% Medicare levy.</p>
+            <p><strong>5. Instalments</strong> split the annual balance across your country's schedule — four US estimated payments, two UK payments on account, four Australian PAYG instalments, a single Korean filing in May — with anything withheld at source credited first.</p>
+            <p class="quiet" style="margin-bottom:0">Cross-check: run the same numbers in the <strong>SoloBiz Finance Kit</strong> workbook, “Quarterly Tax Reserve” tab. The two engines are built from one table, and the workbook shows every intermediate cell so you can audit it line by line.</p>
+          </div>
+        </details>
+
+        <div class="note">Quarterly instalments are a payment on account, not a final bill. If income drops, you can usually lower the next payment; if it jumps, the shortfall lands at filing time. Re-run this every quarter with the real numbers.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot no-print">
+  <div class="wrap">
+    <div>© 2026 SoloBiz · A free tool from the <strong>SoloBiz Finance Kit</strong> · Publisher: Jingi Ma, Seoul, Republic of Korea</div>
+    <div><a href="legal/privacy.html">Privacy</a> · <a href="legal/terms.html">Terms</a> · <a href="legal/refund.html">Refunds</a></div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     ENGINE — pure functions, no DOM. Mirrors build/model.py.
+     ============================================================ -->
+<script id="engine">
+var SOLO = (function () {
+  "use strict";
+
+  var PRESETS = [
+    {
+      id: "US",
+      name: "United States (2026, federal only)",
+      currency: "USD",
+      statuses: ["Single", "Married filing jointly"],
+      allowance: { "Single": 16100, "Married filing jointly": 32200 },
+      taper: null,
+      brackets: {
+        "Single": [[12400, 10], [50400, 12], [105700, 22], [201775, 24], [256225, 32], [640600, 35], [null, 37]],
+        "Married filing jointly": [[24800, 10], [100800, 12], [211400, 22], [403550, 24], [512450, 32], [768700, 35], [null, 37]]
+      },
+      social: { type: "us_se", factor: 0.9235, ssRate: 0.124, ssCap: 184500, medicareRate: 0.029, addlRate: 0.009, addlThreshold: { "Single": 200000, "Married filing jointly": 250000 }, deductibleHalf: true },
+      localMultiplier: 1,
+      levy: 0,
+      withholding: 0,
+      payments: [
+        { label: "Q1", due: "Apr 15, 2027" },
+        { label: "Q2", due: "Jun 15, 2027" },
+        { label: "Q3", due: "Sep 15, 2027" },
+        { label: "Q4", due: "Jan 15, 2028" }
+      ],
+      note: "Federal income tax + self-employment tax. State income tax is not included — add it in 'Extra social / other tax rate'."
+    },
+    {
+      id: "UK",
+      name: "United Kingdom (2026/27, England/Wales/NI)",
+      currency: "GBP",
+      statuses: ["Sole trader"],
+      allowance: { "Sole trader": 12570 },
+      taper: { threshold: 100000, divisor: 2 },
+      brackets: { "Sole trader": [[37700, 20], [125140, 40], [null, 45]] },
+      social: { type: "bands", bands: [[12570, 0], [50270, 6], [null, 2]] },
+      localMultiplier: 1,
+      levy: 0,
+      withholding: 0,
+      payments: [
+        { label: "1st payment on account", due: "Jan 31, 2027" },
+        { label: "2nd payment on account", due: "Jul 31, 2027" }
+      ],
+      note: "Income tax + Class 4 NIC. Class 2 is £0 above the £7,105 small profits threshold. Scottish bands differ — use Custom."
+    },
+    {
+      id: "AU",
+      name: "Australia (2026-27, resident)",
+      currency: "AUD",
+      statuses: ["Resident"],
+      allowance: { "Resident": 0 },
+      taper: null,
+      brackets: { "Resident": [[18200, 0], [45000, 15], [135000, 30], [190000, 37], [null, 45]] },
+      social: { type: "none" },
+      localMultiplier: 1,
+      levy: 0.02,
+      withholding: 0,
+      payments: [
+        { label: "Q2 PAYG", due: "Oct 28, 2026" },
+        { label: "Q3 PAYG", due: "Feb 28, 2027" },
+        { label: "Q4 PAYG", due: "Apr 28, 2027" },
+        { label: "Q1 PAYG", due: "Jul 28, 2027" }
+      ],
+      note: "Resident rates + 2% Medicare levy. Superannuation is voluntary and not included."
+    },
+    {
+      id: "KR",
+      name: "South Korea (2026, resident)",
+      currency: "KRW",
+      statuses: ["Resident"],
+      allowance: { "Resident": 1500000 },
+      taper: null,
+      brackets: { "Resident": [[14000000, 6], [50000000, 15], [88000000, 24], [150000000, 35], [300000000, 38], [500000000, 40], [1000000000, 42], [null, 45]] },
+      social: { type: "none" },
+      localMultiplier: 1.1,
+      levy: 0,
+      withholding: 0.033,
+      payments: [{ label: "Annual filing (May)", due: "May 31, 2027" }],
+      note: "3.3% withheld at source, balanced at the May filing. Regional health and national pension are not included — add them in 'Extra social / other tax rate'."
+    },
+    {
+      id: "CUSTOM",
+      name: "Custom / other country",
+      currency: "USD",
+      statuses: ["Default"],
+      allowance: { "Default": 0 },
+      taper: null,
+      brackets: { "Default": [[50000, 15], [null, 30]] },
+      social: { type: "flat", rate: 0 },
+      localMultiplier: 1,
+      levy: 0,
+      withholding: 0,
+      payments: [
+        { label: "Q1", due: "Apr 15, 2027" },
+        { label: "Q2", due: "Jun 15, 2027" },
+        { label: "Q3", due: "Sep 15, 2027" },
+        { label: "Q4", due: "Jan 15, 2028" }
+      ],
+      note: "Blank slate — type your own allowance, bands and contribution rate below. Use this for Canada, Germany, the Netherlands, India, Scotland and anywhere else."
+    }
+  ];
+
+  function presetById(id) {
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].id === id) return PRESETS[i];
+    return PRESETS[0];
+  }
+
+  /* marginal tax from [[upper|null, rate%], ...] */
+  function progressiveTax(taxable, brackets) {
+    var tax = 0, lower = 0;
+    for (var i = 0; i < brackets.length; i++) {
+      var upper = brackets[i][0], rate = brackets[i][1];
+      if (upper === null || upper === undefined || taxable <= upper) {
+        tax += Math.max(0, taxable - lower) * rate / 100;
+        break;
+      }
+      tax += (upper - lower) * rate / 100;
+      lower = upper;
+    }
+    return tax;
+  }
+
+  /* piecewise total on an amount, e.g. Class 4 NIC: [[12570,0],[50270,6],[null,2]] */
+  function bandTotal(amount, bands) {
+    var total = 0, lower = 0;
+    for (var i = 0; i < bands.length; i++) {
+      var upper = bands[i][0], rate = bands[i][1];
+      var top = (upper === null || upper === undefined) ? amount : Math.min(amount, upper);
+      if (top > lower) total += (top - lower) * rate / 100;
+      if (upper !== null && upper !== undefined && amount <= upper) break;
+      if (upper !== null && upper !== undefined) lower = upper;
+    }
+    return total;
+  }
+
+  function allowanceFor(p, status, profit) {
+    var base = p.allowance[status];
+    if (base === undefined) base = p.allowance[p.statuses[0]];
+    if (p.taper) base = Math.max(0, base - Math.max(0, profit - p.taper.threshold) / p.taper.divisor);
+    return base;
+  }
+
+  function socialFor(p, status, profit, extraRate) {
+    var s = p.social, social = 0;
+    if (s.type === "us_se") {
+      var base = profit * s.factor;
+      var thr = s.addlThreshold[status];
+      if (thr === undefined) thr = s.addlThreshold[p.statuses[0]];
+      social = Math.min(base, s.ssCap) * s.ssRate + base * s.medicareRate + Math.max(0, base - thr) * s.addlRate;
+    } else if (s.type === "bands") {
+      social = bandTotal(profit, s.bands);
+    } else if (s.type === "flat") {
+      social = profit * s.rate;
+    }
+    return social + profit * (extraRate || 0);
+  }
+
+  /* Apply user-entered rates to the Custom preset without mutating it. */
+  function withCustom(base, custom) {
+    if (!custom) return base;
+    var p = { id: base.id, name: base.name, currency: base.currency, statuses: base.statuses.slice(),
+              allowance: {}, taper: null, brackets: {}, social: {}, localMultiplier: 1, levy: 0,
+              withholding: 0, payments: base.payments, note: base.note };
+    for (var k in base.allowance) p.allowance[k] = base.allowance[k];
+    var st = p.statuses[0];
+    if (custom.allowance !== undefined && custom.allowance !== null && custom.allowance !== "") p.allowance[st] = Number(custom.allowance) || 0;
+    p.brackets[st] = (custom.bands && custom.bands.length) ? custom.bands : base.brackets[st];
+    p.social = { type: "flat", rate: (Number(custom.socialRate) || 0) / 100 };
+    return p;
+  }
+
+  function computeEstimate(o) {
+    var p = presetById(o.presetId);
+    if (o.presetId === "CUSTOM" && o.custom) p = withCustom(p, o.custom);
+    var status = (p.statuses.indexOf(o.status) >= 0) ? o.status : p.statuses[0];
+
+    var gross = Math.max(0, Number(o.gross) || 0);
+    var expenses = Math.max(0, Number(o.expenses) || 0);
+    var other = Math.max(0, Number(o.otherIncome) || 0);
+    var extra = Math.max(0, Number(o.extraRate) || 0);
+    var profit = Math.max(0, gross - expenses);
+
+    var social = socialFor(p, status, profit, extra);
+    var deductible = p.social.deductibleHalf ? social * 0.5 : 0;
+
+    function incomeTaxOn(totalProfit, applyDeduction) {
+      var taxable = Math.max(0, totalProfit - (applyDeduction ? deductible : 0) - allowanceFor(p, status, totalProfit));
+      var t = progressiveTax(taxable, p.brackets[status] || p.brackets[p.statuses[0]]);
+      t *= p.localMultiplier;
+      t += taxable * p.levy;
+      return t;
+    }
+
+    var incomeTax = Math.max(0, incomeTaxOn(profit + other, true) - incomeTaxOn(other, false));
+    var totalTax = social + incomeTax;
+    var withheld = gross * p.withholding;
+    var balance = Math.max(0, totalTax - withheld);
+    var n = p.payments.length || 1;
+
+    return {
+      preset: p.id,
+      presetName: p.name,
+      status: status,
+      currency: p.currency,
+      gross: gross,
+      expenses: expenses,
+      profit: profit,
+      social: social,
+      socialDeductible: deductible,
+      taxable: Math.max(0, profit - deductible - allowanceFor(p, status, profit + other)),
+      incomeTax: incomeTax,
+      withheld: withheld,
+      totalTax: totalTax,
+      effectiveRate: gross > 0 ? totalTax / gross : 0,
+      takeHome: profit - totalTax,
+      balance: balance,
+      perPayment: balance / n,
+      payments: p.payments.map(function (pm) {
+        return { label: pm.label, due: pm.due, amount: balance / n };
+      }),
+      note: p.note
+    };
+  }
+
+  function invoiceTotals(items, taxRate, discount, discountType, paid) {
+    var subtotal = 0;
+    for (var i = 0; i < items.length; i++) subtotal += (Number(items[i].qty) || 0) * (Number(items[i].rate) || 0);
+    var disc = discountType === "percent" ? subtotal * (Number(discount) || 0) / 100 : (Number(discount) || 0);
+    disc = Math.min(Math.max(0, disc), subtotal);
+    var base = subtotal - disc;
+    var tax = base * (Number(taxRate) || 0) / 100;
+    var total = base + tax;
+    var p = Number(paid) || 0;
+    return { subtotal: subtotal, discount: disc, taxableBase: base, tax: tax, total: total, paid: p, balance: total - p };
+  }
+
+  function requiredRate(targetTakeHome, overhead, taxRatePct, billableHoursPerWeek, weeksPerYear) {
+    var weeks = Number(weeksPerYear) || 48;
+    var hours = (Number(billableHoursPerWeek) || 0) * weeks;
+    if (hours <= 0) return { hours: 0, revenue: 0, rate: 0, dayRate: 0 };
+    var netNeeded = Number(taxRatePct) >= 100 ? 0 : (Number(targetTakeHome) || 0) / (1 - (Number(taxRatePct) || 0) / 100);
+    var revenue = netNeeded + (Number(overhead) || 0);
+    var rate = revenue / hours;
+    return { hours: hours, revenue: revenue, rate: rate, dayRate: rate * 8 };
+  }
+
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+
+  return {
+    PRESETS: PRESETS,
+    presetById: presetById,
+    progressiveTax: progressiveTax,
+    bandTotal: bandTotal,
+    allowanceFor: allowanceFor,
+    socialFor: socialFor,
+    computeEstimate: computeEstimate,
+    invoiceTotals: invoiceTotals,
+    requiredRate: requiredRate,
+    round2: round2
+  };
+})();
+if (typeof module !== "undefined" && module.exports) { module.exports = SOLO; }
+</script>
+
+<!-- ============================================================
+     APP — DOM wiring
+     ============================================================ -->
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE = "solobiz.tool.v1";
+
+  /* ---------------- state ---------------- */
+  var state = {
+    tab: "invoice",
+    issuer: { name: "", biz: "", email: "", taxId: "", addr: "", logo: "" },
+    client: { name: "", co: "", addr: "", email: "" },
+    inv: { no: "", currency: "USD", issue: "", terms: "14", due: "", po: "" },
+    items: [{ desc: "", qty: 1, rate: 0 }],
+    tax: { rate: 0, label: "VAT", discount: 0, discountType: "percent", paid: 0 },
+    pay: { details: "", notes: "", signoff: "Thank you for your business." },
+    est: { preset: "US", status: "Single", gross: 80000, expenses: 5000, otherIncome: 0, extraRate: 0, auto: true,
+           custom: { allowance: 0, socialRate: 0, bands: [] } }
+  };
+
+  function ymd(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
+  function parseISO(iso) {
+    var p = String(iso || "").split("-");
+    if (p.length !== 3) return null;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function todayISO() { return ymd(new Date()); }
+  function addDays(iso, n) {
+    var d = parseISO(iso);
+    if (!d) return "";
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  }
+  function fmtDate(iso) {
+    var d = parseISO(iso);
+    if (!d) return "—";
+    var m = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return d.getDate() + " " + m[d.getMonth()] + " " + d.getFullYear();
+  }
+  function money(n, cur) {
+    n = Number(n) || 0;
+    var zero = (cur === "KRW" || cur === "JPY");
+    try {
+      return new Intl.NumberFormat(cur === "KRW" ? "ko-KR" : "en-US", {
+        style: "currency", currency: cur, currencyDisplay: "narrowSymbol",
+        minimumFractionDigits: zero ? 0 : 2, maximumFractionDigits: zero ? 0 : 2
+      }).format(zero ? Math.round(n) : n);
+    } catch (e) {
+      return (zero ? Math.round(n) : n.toFixed(2)) + " " + cur;
+    }
+  }
+  var CUR_SYM = { USD: "$", EUR: "€", GBP: "£", KRW: "₩", CAD: "CA$", AUD: "A$" };
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return false;
+      var s = JSON.parse(raw);
+      if (s && typeof s === "object") {
+        if (s.issuer) state.issuer = Object.assign(state.issuer, s.issuer);
+        if (s.client) state.client = Object.assign(state.client, s.client);
+        if (s.inv) state.inv = Object.assign(state.inv, s.inv);
+        if (Array.isArray(s.items) && s.items.length) state.items = s.items;
+        if (s.tax) state.tax = Object.assign(state.tax, s.tax);
+        if (s.pay) state.pay = Object.assign(state.pay, s.pay);
+        if (s.est) { state.est = Object.assign(state.est, s.est); }
+        if (s.tab) state.tab = s.tab;
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* ---------------- tabs ---------------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  function showTab(name) {
+    state.tab = name;
+    tabs.forEach(function (t) {
+      var on = t.dataset.page === name;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $("page-invoice").classList.toggle("is-active", name === "invoice");
+    $("page-tax").classList.toggle("is-active", name === "tax");
+    if (name === "tax") computeTax();
+    save();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () { showTab(t.dataset.page); });
+  });
+
+  /* ---------------- invoice form binding ---------------- */
+  function bindText(id, get, set) {
+    var el = $(id);
+    if (!el) return;
+    el.value = get() == null ? "" : get();
+    el.addEventListener("input", function () { set(el.value); save(); render(); });
+  }
+
+  bindText("issuerName", function () { return state.issuer.name; }, function (v) { state.issuer.name = v; });
+  bindText("issuerBiz", function () { return state.issuer.biz; }, function (v) { state.issuer.biz = v; });
+  bindText("issuerEmail", function () { return state.issuer.email; }, function (v) { state.issuer.email = v; });
+  bindText("issuerTaxId", function () { return state.issuer.taxId; }, function (v) { state.issuer.taxId = v; });
+  bindText("issuerAddr", function () { return state.issuer.addr; }, function (v) { state.issuer.addr = v; });
+  bindText("clientName", function () { return state.client.name; }, function (v) { state.client.name = v; });
+  bindText("clientCo", function () { return state.client.co; }, function (v) { state.client.co = v; });
+  bindText("clientAddr", function () { return state.client.addr; }, function (v) { state.client.addr = v; });
+  bindText("clientEmail", function () { return state.client.email; }, function (v) { state.client.email = v; });
+  bindText("invNo", function () { return state.inv.no; }, function (v) { state.inv.no = v; });
+  bindText("poRef", function () { return state.inv.po; }, function (v) { state.inv.po = v; });
+  bindText("taxLabel", function () { return state.tax.label; }, function (v) { state.tax.label = v; });
+  bindText("signoff", function () { return state.pay.signoff; }, function (v) { state.pay.signoff = v; });
+  bindText("payDetails", function () { return state.pay.details; }, function (v) { state.pay.details = v; });
+  bindText("notes", function () { return state.pay.notes; }, function (v) { state.pay.notes = v; });
+
+  bindText("taxRate", function () { return state.tax.rate; }, function (v) { state.tax.rate = v; });
+  bindText("discount", function () { return state.tax.discount; }, function (v) { state.tax.discount = v; });
+  bindText("paid", function () { return state.tax.paid; }, function (v) { state.tax.paid = v; });
+
+  $("discountType").value = state.tax.discountType;
+  $("discountType").addEventListener("change", function () {
+    state.tax.discountType = this.value; save(); render();
+  });
+
+  $("currency").value = state.inv.currency;
+  $("currency").addEventListener("change", function () {
+    state.inv.currency = this.value; save(); render();
+  });
+
+  $("issueDate").value = state.inv.issue || todayISO();
+  state.inv.issue = state.inv.issue || todayISO();
+  $("issueDate").addEventListener("change", function () {
+    state.inv.issue = this.value;
+    if (state.inv.terms !== "custom") state.inv.due = addDays(this.value, Number(state.inv.terms) || 0);
+    else $("dueDate").value = state.inv.due;
+    save(); render();
+  });
+
+  $("terms").value = state.inv.terms;
+  $("terms").addEventListener("change", function () {
+    state.inv.terms = this.value;
+    if (this.value === "custom") {
+      $("dueWrap").hidden = false;
+      $("dueDate").value = state.inv.due || addDays(state.inv.issue, 14);
+      state.inv.due = $("dueDate").value;
+    } else {
+      $("dueWrap").hidden = true;
+      state.inv.due = addDays(state.inv.issue, Number(this.value) || 0);
+    }
+    save(); render();
+  });
+  if (state.inv.terms === "custom") { $("dueWrap").hidden = false; $("dueDate").value = state.inv.due; }
+  $("dueDate").addEventListener("change", function () { state.inv.due = this.value; save(); render(); });
+
+  if (!state.inv.due) state.inv.due = addDays(state.inv.issue, Number(state.inv.terms) || 0);
+  if (!state.inv.no) state.inv.no = "INV-" + new Date().getFullYear() + "-001";
+
+  /* ---------------- line items ---------------- */
+  function renderItems() {
+    var wrap = $("itemRows");
+    wrap.innerHTML = "";
+    state.items.forEach(function (it, i) {
+      var row = document.createElement("div");
+      row.className = "item-row";
+
+      var d = document.createElement("input");
+      d.type = "text"; d.value = it.desc; d.placeholder = "Service or product";
+      d.setAttribute("aria-label", "Description line " + (i + 1));
+      d.addEventListener("input", function () { it.desc = d.value; save(); render(); });
+
+      var q = document.createElement("input");
+      q.type = "number"; q.min = "0"; q.step = "0.01"; q.inputMode = "decimal"; q.value = it.qty;
+      q.setAttribute("aria-label", "Quantity line " + (i + 1));
+      q.style.textAlign = "right";
+      q.addEventListener("input", function () { it.qty = q.value; save(); render(); });
+
+      var r = document.createElement("input");
+      r.type = "number"; r.min = "0"; r.step = "0.01"; r.inputMode = "decimal"; r.value = it.rate;
+      r.setAttribute("aria-label", "Rate line " + (i + 1));
+      r.style.textAlign = "right";
+      r.addEventListener("input", function () { it.rate = r.value; save(); render(); });
+
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "del"; del.innerHTML = "&times;";
+      del.title = "Remove line";
+      del.setAttribute("aria-label", "Remove line " + (i + 1));
+      del.addEventListener("click", function () {
+        if (state.items.length === 1) { state.items = [{ desc: "", qty: 1, rate: 0 }]; }
+        else state.items.splice(i, 1);
+        save(); renderItems(); render();
+      });
+
+      row.appendChild(d); row.appendChild(q); row.appendChild(r); row.appendChild(del);
+      wrap.appendChild(row);
+    });
+  }
+  $("btn-additem").addEventListener("click", function () {
+    state.items.push({ desc: "", qty: 1, rate: 0 });
+    save(); renderItems(); render();
+    var rows = $("itemRows").querySelectorAll("input");
+    if (rows.length) rows[rows.length - 3].focus();
+  });
+
+  /* ---------------- logo ---------------- */
+  $("logoFile").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (f.size > 400 * 1024) { alert("Please pick an image under 400 KB so the invoice stays light."); this.value = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function (e) { state.issuer.logo = e.target.result; save(); render(); };
+    reader.readAsDataURL(f);
+  });
+  $("btn-logo-clear").addEventListener("click", function () {
+    state.issuer.logo = ""; $("logoFile").value = ""; save(); render();
+  });
+
+  /* ---------------- render invoice ---------------- */
+  function initials(s) {
+    var parts = (s || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "SB";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  function metaText(addr, email) {
+    var out = [];
+    if (addr) out.push(addr.trim());
+    if (email) out.push(email.trim());
+    return out.join("\n");
+  }
+
+  var lastTotals = { total: 0, balance: 0 };
+
+  function render() {
+    var cur = state.inv.currency || "USD";
+    var t = SOLO.invoiceTotals(state.items, state.tax.rate, state.tax.discount, state.tax.discountType, state.tax.paid);
+    lastTotals = t;
+
+    /* issuer */
+    var name = state.issuer.name || "Your name";
+    $("pvIssuerName").textContent = state.issuer.biz || name;
+    $("pvIssuerName2").textContent = name;
+    var issuerMeta = [];
+    if (state.issuer.addr) issuerMeta.push(state.issuer.addr.trim());
+    if (state.issuer.email) issuerMeta.push(state.issuer.email);
+    if (state.issuer.taxId) issuerMeta.push("Tax ID: " + state.issuer.taxId);
+    var metaStr = issuerMeta.join("\n");
+    $("pvIssuerMeta").textContent = metaStr;
+    $("pvIssuerMeta2").textContent = metaStr;
+
+    var logo = $("logoBox");
+    if (state.issuer.logo) {
+      logo.innerHTML = '<img alt="Logo" src="' + state.issuer.logo + '">';
+    } else {
+      logo.textContent = initials(state.issuer.biz || state.issuer.name);
+    }
+
+    /* client */
+    $("pvClientName").textContent = state.client.co || state.client.name || "Client name";
+    var cMeta = [];
+    if (state.client.co && state.client.name) cMeta.push(state.client.name);
+    if (state.client.addr) cMeta.push(state.client.addr.trim());
+    if (state.client.email) cMeta.push(state.client.email);
+    $("pvClientMeta").textContent = cMeta.join("\n");
+
+    /* meta */
+    var no = state.inv.no || "INV-0001";
+    $("pvInvNo").textContent = no;
+    $("pvMetaNo").textContent = no + (state.inv.po ? " · " + state.inv.po : "");
+    $("pvIssue").textContent = fmtDate(state.inv.issue);
+    $("pvDue").textContent = fmtDate(state.inv.due);
+
+    /* items */
+    var showQty = state.items.some(function (i) { return Number(i.qty) !== 1; });
+    $("thQty").style.display = showQty ? "" : "none";
+    $("thRate").style.display = showQty ? "" : "none";
+    var tb = $("pvItems");
+    tb.innerHTML = "";
+    state.items.forEach(function (it) {
+      var amt = (Number(it.qty) || 0) * (Number(it.rate) || 0);
+      var tr = document.createElement("tr");
+      var td1 = document.createElement("td");
+      td1.className = "desc";
+      td1.textContent = it.desc || "—";
+      tr.appendChild(td1);
+      if (showQty) {
+        var td2 = document.createElement("td"); td2.className = "num"; td2.textContent = String(it.qty || 0);
+        var td3 = document.createElement("td"); td3.className = "num"; td3.textContent = money(it.rate, cur);
+        tr.appendChild(td2); tr.appendChild(td3);
+      }
+      var td4 = document.createElement("td"); td4.className = "num"; td4.textContent = money(amt, cur);
+      tr.appendChild(td4);
+      tb.appendChild(tr);
+    });
+
+    /* totals */
+    $("pvSubtotal").textContent = money(t.subtotal, cur);
+    $("pvDiscountRow").hidden = !(t.discount > 0);
+    $("pvDiscount").textContent = "−" + money(t.discount, cur);
+    var label = (state.tax.label || "Tax").trim();
+    $("pvTaxLabel").textContent = label + (Number(state.tax.rate) ? " " + Number(state.tax.rate) + "%" : "");
+    $("pvTax").textContent = money(t.tax, cur);
+    $("pvTotal").textContent = money(t.total, cur);
+    $("pvPaidRow").hidden = !(t.paid > 0);
+    $("pvPaid").textContent = "−" + money(t.paid, cur);
+    $("pvBalance").textContent = money(t.balance, cur);
+    $("pvDueRow").style.display = t.balance > 0 ? "" : "none";
+
+    /* paid stamp */
+    var stamp = document.querySelector(".stamp");
+    if (stamp) stamp.style.display = (t.total > 0 && t.balance <= 0.005) ? "block" : "none";
+
+    $("pvPay").textContent = state.pay.details || "—";
+    $("pvNotes").textContent = state.pay.notes || "—";
+    $("pvSignoff").textContent = state.pay.signoff || "Thank you for your business.";
+
+    renderAside(t, cur);
+  }
+
+  /* ---------------- set-aside strip ---------------- */
+  function renderAside(t, cur) {
+    var est = SOLO.computeEstimate({
+      presetId: state.est.preset, status: state.est.status,
+      gross: state.est.gross, expenses: state.est.expenses,
+      otherIncome: state.est.otherIncome, extraRate: state.est.extraRate,
+      custom: state.est.custom
+    });
+    var rate = est.effectiveRate || 0;
+    var aside = t.total * rate;
+    var keep = t.total - aside;
+    $("asideAmount").textContent = money(aside, cur);
+    $("keepAmount").textContent = money(keep, cur);
+    var pct = Math.max(0, Math.min(100, rate * 100));
+    $("barKeep").style.width = (100 - pct).toFixed(1) + "%";
+    $("barTax").style.width = pct.toFixed(1) + "%";
+    $("asideRate").textContent = (pct > 0 ? pct.toFixed(1) : "0") + "%";
+  }
+
+  $("link-to-tax").addEventListener("click", function (e) {
+    e.preventDefault(); showTab("tax"); window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------------- tax tab ---------------- */
+  var presetSel = $("preset");
+  SOLO.PRESETS.forEach(function (p) {
+    var o = document.createElement("option");
+    o.value = p.id; o.textContent = p.name;
+    presetSel.appendChild(o);
+  });
+
+  function fillStatuses() {
+    var p = SOLO.presetById(presetSel.value);
+    var sel = $("status");
+    sel.innerHTML = "";
+    p.statuses.forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s; o.textContent = s;
+      sel.appendChild(o);
+    });
+    if (p.statuses.indexOf(state.est.status) < 0) state.est.status = p.statuses[0];
+    sel.value = state.est.status;
+    $("presetNote").textContent = p.note;
+    $("customWrap").hidden = (p.id !== "CUSTOM");
+    if (p.id === "CUSTOM" && (!state.est.custom || !state.est.custom.bands || !state.est.custom.bands.length)) {
+      $("custAllow").value = 0;
+      $("custSocial").value = 0;
+      $("custB1").value = 50000; $("custR1").value = 15;
+      $("custB2").value = ""; $("custR2").value = 30;
+      $("custB3").value = ""; $("custR3").value = "";
+      state.est.custom = { allowance: 0, socialRate: 0, bands: [[50000, 15], [null, 30]] };
+    }
+    var curSym = CUR_SYM[p.currency] || p.currency;
+    $("grossCur").textContent = "(" + p.currency + " · " + curSym + ")";
+  }
+
+  presetSel.value = state.est.preset;
+  fillStatuses();
+  var PRESET_DEFAULTS = { US: [80000, 5000], UK: [55000, 3000], AU: [90000, 8000], KR: [60000000, 6000000], CUSTOM: [60000, 4000] };
+  presetSel.addEventListener("change", function () {
+    state.est.preset = this.value;
+    fillStatuses();
+    /* while the numbers are still ours, move them to sensible figures in the new
+       currency; once the user has typed their own, never overwrite them */
+    if (state.est.auto) {
+      var d = PRESET_DEFAULTS[this.value] || PRESET_DEFAULTS.US;
+      state.est.gross = d[0];
+      state.est.expenses = d[1];
+      $("gross").value = d[0];
+      $("expenses").value = d[1];
+    }
+    save(); computeTax();
+  });
+  $("status").addEventListener("change", function () { state.est.status = this.value; save(); computeTax(); });
+
+  function bindNum(id, key, isMoneyBase) {
+    var el = $(id);
+    if (!el) return;
+    el.value = state.est[key];
+    el.addEventListener("input", function () {
+      state.est[key] = this.value === "" ? 0 : Number(this.value);
+      if (isMoneyBase) state.est.auto = false;
+      save(); computeTax();
+    });
+  }
+  bindNum("gross", "gross", true);
+  bindNum("expenses", "expenses", true);
+  bindNum("otherIncome", "otherIncome");
+  bindNum("extraRate", "extraRate");
+
+  /* custom preset rates */
+  function readCustom() {
+    var bands = [];
+    var b = ["custB1", "custB2", "custB3"], r = ["custR1", "custR2", "custR3"];
+    for (var i = 0; i < 3; i++) {
+      var bv = $(b[i]).value, rv = $(r[i]).value;
+      if (rv !== "" && rv !== null) bands.push([bv === "" ? null : Number(bv), Number(rv)]);
+    }
+    if (bands.length) {
+      bands.sort(function (x, y) {
+        var ux = x[0] === null ? Infinity : x[0], uy = y[0] === null ? Infinity : y[0];
+        return ux - uy;
+      });
+    }
+    state.est.custom = {
+      allowance: $("custAllow").value === "" ? 0 : Number($("custAllow").value),
+      socialRate: $("custSocial").value === "" ? 0 : Number($("custSocial").value),
+      bands: bands
+    };
+    save(); computeTax();
+  }
+  ["custAllow", "custSocial", "custB1", "custR1", "custB2", "custR2", "custB3", "custR3"].forEach(function (id) {
+    if ($(id)) $(id).addEventListener("input", readCustom);
+  });
+  if (state.est.custom) {
+    $("custAllow").value = state.est.custom.allowance || 0;
+    $("custSocial").value = state.est.custom.socialRate || 0;
+    var cb = state.est.custom.bands || [];
+    if (cb[0]) { $("custB1").value = cb[0][0] === null ? "" : cb[0][0]; $("custR1").value = cb[0][1]; }
+    if (cb[1]) { $("custB2").value = cb[1][0] === null ? "" : cb[1][0]; $("custR2").value = cb[1][1]; }
+    if (cb[2]) { $("custB3").value = cb[2][0] === null ? "" : cb[2][0]; $("custR3").value = cb[2][1]; }
+  }
+
+  function computeTax() {
+    var r = SOLO.computeEstimate({
+      presetId: state.est.preset,
+      status: state.est.status,
+      gross: state.est.gross,
+      expenses: state.est.expenses,
+      otherIncome: state.est.otherIncome,
+      extraRate: state.est.extraRate,
+      custom: state.est.custom
+    });
+    var cur = r.currency;
+    var n = r.payments.length;
+
+    $("rQuarter").textContent = money(r.perPayment, cur);
+    document.querySelector("#rQuarter").parentNode.querySelector(".k").textContent = n >= 4 ? "Reserve per quarter" : (n === 1 ? "Reserve for the year" : "Reserve per payment");
+    $("rQuarterSub").textContent = n === 1
+      ? "one payment, due " + r.payments[0].due
+      : n + " payments · first due " + r.payments[0].due;
+    $("rRate").textContent = (r.effectiveRate * 100).toFixed(1) + "%";
+    $("rTake").textContent = money(r.takeHome, cur);
+
+    var pct = Math.max(0, Math.min(100, r.effectiveRate * 100));
+    $("tbarKeep").style.width = (100 - pct).toFixed(1) + "%";
+    $("tbarTax").style.width = pct.toFixed(1) + "%";
+    $("lgKeep").textContent = money(r.takeHome, cur);
+    $("lgTax").textContent = money(r.totalTax, cur);
+
+    $("sGross").textContent = money(r.gross, cur);
+    $("sExp").textContent = "−" + money(r.expenses, cur);
+    $("sProfit").textContent = money(r.profit, cur);
+    $("sSocial").textContent = money(r.social, cur);
+    $("sIncome").textContent = money(r.incomeTax, cur);
+    $("sTotal").textContent = money(r.totalTax, cur);
+    $("sRate").textContent = (r.effectiveRate * 100).toFixed(1) + "%";
+    $("sTake").textContent = money(r.takeHome, cur);
+
+    var tb = $("schedBody");
+    tb.innerHTML = "";
+    var run = 0;
+    r.payments.forEach(function (p) {
+      run += p.amount;
+      var tr = document.createElement("tr");
+      tr.innerHTML = "<td>" + p.label + "</td><td class='num'>" + p.due + "</td><td class='num'>" +
+        money(p.amount, cur) + "</td><td class='num'>" + money(run, cur) + "</td>";
+      tb.appendChild(tr);
+    });
+    $("schedNote").textContent = n === 1
+      ? "Your country settles in one annual payment; anything withheld during the year is credited first."
+      : "The annual balance is split into " + n + " equal payments on your country's schedule.";
+    var foot = r.withheld > 0
+      ? "Of the " + money(r.totalTax, cur) + " total, " + money(r.withheld, cur) + " (3.3%) is already withheld at source, leaving " + money(r.balance, cur) + " to pay."
+      : "Total to pay across the year: " + money(r.balance, cur) + ". Assumes income arrives evenly; adjust each quarter with the real figures.";
+    $("schedFoot").textContent = foot;
+
+    renderAside(lastTotals, state.inv.currency || "USD");
+  }
+
+  /* ---------------- actions ---------------- */
+  $("btn-print").addEventListener("click", function () {
+    if (state.tab !== "invoice") showTab("invoice");
+    setTimeout(function () { window.print(); }, 60);
+  });
+
+  $("btn-sample").addEventListener("click", function () {
+    state.issuer = {
+      name: "Alex Rivera", biz: "Rivera Design Studio", email: "hello@riveradesign.co",
+      taxId: "GB123456789", logo: state.issuer.logo,
+      addr: "12 Mill Lane, Studio 4\nManchester M4 1AB\nUnited Kingdom"
+    };
+    state.client = {
+      name: "Jordan Lee", co: "Northwind Labs Ltd", email: "ap@northwindlabs.com",
+      addr: "88 Harbour Street\nDublin D02 X285\nIreland"
+    };
+    state.inv.currency = "EUR";
+    state.inv.po = "Brand refresh, phase 2";
+    state.items = [
+      { desc: "Brand identity workshop (half day)", qty: 1, rate: 950 },
+      { desc: "Logo system and guidelines\nIncludes 3 concepts, 2 revision rounds and a 24-page PDF", qty: 1, rate: 2600 },
+      { desc: "Design support hours", qty: 12, rate: 95 }
+    ];
+    state.tax = { rate: 0, label: "VAT", discount: 0, discountType: "percent", paid: 1000 };
+    state.pay.details = "Bank: Example Bank plc\nIBAN: GB00 EXAM 0000 0000 0000 00\nSWIFT/BIC: EXAMGB2L\nCard or transfer: pay.riveradesign.co";
+    state.pay.notes = "Quote 0214 on the transfer. Work delivered 2-13 December; files handed over in Figma.";
+    state.pay.signoff = "Thank you for your business.";
+    state.inv.issue = todayISO();
+    state.inv.terms = "14";
+    state.inv.due = addDays(state.inv.issue, 14);
+    syncForm();
+    save();
+  });
+
+  $("btn-clearinv").addEventListener("click", function () {
+    var no = state.inv.no || "INV-2026-001";
+    var m = no.match(/(\d+)\s*$/);
+    var next = m ? no.replace(/(\d+)\s*$/, function (d) {
+      var pad = d.length; var v = String(Number(d) + 1);
+      while (v.length < pad) v = "0" + v; return v;
+    }) : no + "-2";
+    state.items = [{ desc: "", qty: 1, rate: 0 }];
+    state.tax = { rate: 0, label: state.tax.label || "VAT", discount: 0, discountType: "percent", paid: 0 };
+    state.pay.notes = "";
+    state.client = { name: "", co: "", addr: "", email: "" };
+    state.inv.no = next;
+    state.inv.po = "";
+    state.inv.issue = todayISO();
+    state.inv.terms = "14";
+    state.inv.due = addDays(state.inv.issue, 14);
+    syncForm();
+    save();
+  });
+
+  /* push state back into every form control */
+  function syncForm() {
+    $("issuerName").value = state.issuer.name;
+    $("issuerBiz").value = state.issuer.biz;
+    $("issuerEmail").value = state.issuer.email;
+    $("issuerTaxId").value = state.issuer.taxId;
+    $("issuerAddr").value = state.issuer.addr;
+    $("clientName").value = state.client.name;
+    $("clientCo").value = state.client.co;
+    $("clientAddr").value = state.client.addr;
+    $("clientEmail").value = state.client.email;
+    $("invNo").value = state.inv.no;
+    $("poRef").value = state.inv.po;
+    $("currency").value = state.inv.currency;
+    $("issueDate").value = state.inv.issue;
+    $("terms").value = state.inv.terms;
+    $("dueWrap").hidden = state.inv.terms !== "custom";
+    $("dueDate").value = state.inv.due;
+    $("taxRate").value = state.tax.rate;
+    $("taxLabel").value = state.tax.label;
+    $("discount").value = state.tax.discount;
+    $("discountType").value = state.tax.discountType;
+    $("paid").value = state.tax.paid;
+    $("payDetails").value = state.pay.details;
+    $("notes").value = state.pay.notes;
+    $("signoff").value = state.pay.signoff;
+    $("gross").value = state.est.gross;
+    $("expenses").value = state.est.expenses;
+    $("otherIncome").value = state.est.otherIncome;
+    $("extraRate").value = state.est.extraRate;
+    renderItems();
+    render();
+  }
+
+  /* ---------------- boot ---------------- */
+  var had = load();
+  if (had) {
+    $("preset").value = state.est.preset;
+    fillStatuses();
+    $("status").value = state.est.status;
+    if (state.est.custom) {
+      $("custAllow").value = state.est.custom.allowance || 0;
+      $("custSocial").value = state.est.custom.socialRate || 0;
+      var b = state.est.custom.bands || [];
+      if (b[0]) { $("custB1").value = b[0][0] === null ? "" : b[0][0]; $("custR1").value = b[0][1]; }
+      if (b[1]) { $("custB2").value = b[1][0] === null ? "" : b[1][0]; $("custR2").value = b[1][1]; }
+      if (b[2]) { $("custB3").value = b[2][0] === null ? "" : b[2][0]; $("custR3").value = b[2][1]; }
+    }
+  }
+  $("status").value = state.est.status;
+  syncForm();
+  computeTax();
+  showTab(state.tab === "tax" ? "tax" : "invoice");
+})();
+</script>
+
+</body>
+</html>

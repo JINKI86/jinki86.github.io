@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CaskSplit — Free Barrel Pick &amp; Cask Share Cost Calculator</title>
+<meta name="description" content="Free calculator for bourbon barrel picks and whisky cask shares. Work out true cost per bottle, split it across your group without arguments, and see whether to bottle or sell the cask. Runs in your browser — nothing is uploaded." />
+<meta property="og:title" content="CaskSplit — Free Barrel Pick & Cask Share Calculator" />
+<meta property="og:description" content="Work out true cost per bottle for a barrel pick or a cask share, split it across members, and compare bottling against selling the cask." />
+<meta property="og:type" content="website" />
+<meta name="color-scheme" content="dark" />
+<style>
+  :root{
+    --bg:#100d0b; --bg2:#161210; --panel:#1b1613; --panel2:#221b17;
+    --line:rgba(255,246,235,.10); --line-strong:rgba(255,246,235,.18);
+    --ink:#f6efe6; --ink2:#cfc2b2; --muted:#9c8e7e;
+    --amber:#e6a95c; --amber2:#f4c887; --amber-dim:rgba(230,169,92,.14);
+    --green:#7fc48a; --green-dim:rgba(127,196,138,.14);
+    --red:#e2795f; --red-dim:rgba(226,121,95,.14);
+    --blue:#8fb6d9;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 12% -8%,rgba(230,169,92,.10),transparent 60%),
+      radial-gradient(900px 480px at 92% 4%,rgba(143,182,217,.06),transparent 62%),
+      var(--bg);
+    color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--amber2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  /* ---------- header ---------- */
+  header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(10px);
+    background:rgba(16,13,11,.82);border-bottom:1px solid var(--line)}
+  .top-in{display:flex;align-items:center;gap:14px;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:19px;letter-spacing:.2px}
+  .brand svg{width:26px;height:26px;flex:none}
+  .brand small{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.14em;
+    color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 7px;margin-left:2px}
+  .top-spacer{flex:1}
+  .top select{background:var(--panel2);color:var(--ink);border:1px solid var(--line-strong);
+    border-radius:9px;padding:7px 9px;font-size:13px;font-family:var(--sans)}
+  .btn{border-radius:10px;border:1px solid var(--line-strong);background:var(--panel2);color:var(--ink);
+    padding:9px 14px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:var(--sans);
+    transition:transform .08s ease,border-color .15s ease,background .15s ease}
+  .btn:hover{border-color:rgba(230,169,92,.55)}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,var(--amber2),var(--amber));color:#241708;border-color:transparent}
+  .btn-primary:hover{filter:brightness(1.04);border-color:transparent}
+  .btn-sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+  .btn-ghost{background:transparent}
+  .btn-danger{color:var(--red)}
+  /* ---------- hero ---------- */
+  .hero{padding:34px 0 10px}
+  .hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(27px,4vw,40px);
+    line-height:1.1;margin:0 0 10px;letter-spacing:-.4px}
+  .hero h1 em{font-style:normal;color:var(--amber2)}
+  .hero p{margin:0;color:var(--ink2);max-width:640px;font-size:15.5px}
+  .trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12.5px}
+  .trust span:before{content:"· ";color:var(--amber)}
+  .trust span:first-child:before{content:""}
+  /* ---------- mode switch ---------- */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 18px}
+  .mode{text-align:left;padding:14px 16px;border-radius:var(--r);cursor:pointer;
+    background:var(--panel);border:1px solid var(--line);color:var(--ink);font-family:var(--sans);
+    transition:border-color .15s,background .15s}
+  .mode .t{display:block;font-weight:650;font-size:14.5px}
+  .mode .s{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+  .mode[aria-selected="true"]{background:var(--amber-dim);border-color:rgba(230,169,92,.55)}
+  .mode[aria-selected="true"] .t{color:var(--amber2)}
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:940px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:13px 16px;border-bottom:1px solid var(--line)}
+  .card-h h2{margin:0;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .card-b{padding:16px}
+  .sec{margin:0 0 18px}
+  .sec:last-child{margin-bottom:0}
+  .sec h3{margin:0 0 10px;font-size:12.5px;font-weight:650;color:var(--ink2);
+    letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .sec h3:after{content:"";flex:1;height:1px;background:var(--line)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+  @media (max-width:520px){.fields{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:11.5px;color:var(--muted);line-height:1.3}
+  .field label b{color:var(--ink2);font-weight:600}
+  .inp{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--line);
+    border-radius:9px;padding:0 9px;transition:border-color .15s}
+  .inp:focus-within{border-color:rgba(230,169,92,.6)}
+  .inp .pre,.inp .suf{color:var(--muted);font-size:12.5px;flex:none}
+  .inp input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);
+    font-family:var(--mono);font-size:13.5px;padding:8px 6px;font-variant-numeric:tabular-nums}
+  .inp input::-webkit-outer-spin-button,.inp input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .inp input[type=number]{-moz-appearance:textfield}
+  .hint{font-size:11px;color:var(--muted);line-height:1.35}
+  /* ---------- results ---------- */
+  .results{position:sticky;top:78px}
+  @media (max-width:940px){.results{position:static}}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .kpi.wide{grid-column:1/-1}
+  .kpi .k{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:650}
+  .kpi .v{font-family:var(--serif);font-size:26px;line-height:1.15;margin-top:4px;
+    font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .kpi .v.sm{font-size:20px}
+  .kpi .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .kpi.accent{border-color:rgba(230,169,92,.4);background:linear-gradient(180deg,rgba(230,169,92,.10),rgba(230,169,92,.03))}
+  .kpi.accent .v{color:var(--amber2)}
+  .verdicts{display:flex;flex-direction:column;gap:7px;margin:12px 0}
+  .verdict{display:flex;gap:9px;font-size:12.8px;line-height:1.45;padding:9px 11px;border-radius:10px;
+    border:1px solid var(--line);background:var(--panel2)}
+  .verdict .ic{flex:none;font-weight:700}
+  .verdict.ok{border-color:rgba(127,196,138,.35);background:var(--green-dim)}
+  .verdict.ok .ic{color:var(--green)}
+  .verdict.warn{border-color:rgba(230,169,92,.4);background:rgba(230,169,92,.09)}
+  .verdict.warn .ic{color:var(--amber2)}
+  .verdict.bad{border-color:rgba(226,121,95,.4);background:var(--red-dim)}
+  .verdict.bad .ic{color:var(--red)}
+  .verdict.info .ic{color:var(--blue)}
+  table.break{width:100%;border-collapse:collapse;font-size:13px}
+  table.break td{padding:6px 0;border-bottom:1px dotted var(--line);color:var(--ink2)}
+  table.break td:last-child{text-align:right;font-family:var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.break tr.total td{border-bottom:0;border-top:1px solid var(--line-strong);padding-top:9px;
+    color:var(--ink);font-weight:650}
+  table.break tr.sub td:first-child{padding-left:12px;color:var(--muted)}
+  /* ---------- members ---------- */
+  .members{margin-top:18px}
+  table.mem{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.mem th{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);
+    text-align:right;font-weight:650;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+  table.mem th:first-child{text-align:left}
+  table.mem td{padding:5px 8px;border-bottom:1px solid rgba(255,246,235,.05);text-align:right;
+    font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
+  table.mem td:first-child{text-align:left;font-family:var(--sans)}
+  table.mem input{width:100%;background:transparent;border:0;border-bottom:1px solid transparent;
+    color:var(--ink);font-family:var(--mono);font-size:13px;text-align:right;padding:4px 2px;outline:0}
+  table.mem input.name{text-align:left;font-family:var(--sans)}
+  table.mem input:focus{border-bottom-color:rgba(230,169,92,.65)}
+  table.mem tr.bal-owe td:last-child{color:var(--amber2)}
+  table.mem tr.bal-credit td:last-child{color:var(--green)}
+  .mem-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+  .totals{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;padding-top:12px;
+    border-top:1px solid var(--line);font-size:13px;color:var(--ink2)}
+  .totals b{color:var(--ink);font-family:var(--mono)}
+  /* ---------- footer / misc ---------- */
+  .note{font-size:12px;color:var(--muted);line-height:1.5}
+  details.how{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+  details.how summary{cursor:pointer;padding:14px 16px;font-size:13px;font-weight:650;color:var(--ink2)}
+  details.how .in{padding:0 16px 16px;font-size:12.8px;color:var(--ink2);line-height:1.6}
+  details.how code{font-family:var(--mono);font-size:12px;color:var(--amber2);
+    background:rgba(230,169,92,.08);padding:1px 5px;border-radius:5px}
+  details.how ul{padding-left:18px;margin:8px 0}
+  details.how li{margin:4px 0}
+  footer.foot{margin:34px 0 60px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  footer.foot a{color:var(--ink2)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--panel2);border:1px solid rgba(230,169,92,.45);color:var(--ink);
+    padding:10px 16px;border-radius:10px;font-size:13px;transition:.25s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .pill{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;
+    border:1px solid var(--line-strong);color:var(--muted);font-weight:650}
+  .hide{display:none !important}
+  @media (max-width:620px){
+    .modes{grid-template-columns:1fr}
+    .top-in{height:auto;padding:10px 0;flex-wrap:wrap;row-gap:8px}
+    .brand small{display:none}
+    .hero{padding:24px 0 6px}
+    .kpi .v{font-size:22px}
+    table.mem th,table.mem td{padding-left:5px;padding-right:5px}
+  }
+  /* ---------- print ---------- */
+  @media print{
+    body{background:#fff;color:#111}
+    header.top,.modes,.mem-tools,.no-print,.hero p,.trust,details.how,footer.foot{display:none !important}
+    .grid{display:block}
+    .card,.kpi{background:#fff;border-color:#ddd;color:#111}
+    .kpi .v,table.break td:last-child,table.mem td{color:#111}
+    .results{position:static}
+    .hero h1{font-size:22px;color:#111}
+    .verdict{background:#fff;border-color:#ccc}
+    table.mem input{border-bottom:1px dotted #bbb}
+    .inp{border-color:#ddd;background:#fff}
+    .inp input{color:#111}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M10 5h12c1.1 0 2 .9 2 2v2c0 1.1-.9 2-2 2h-1v14c0 1.1-.9 2-2 2h-6c-1.1 0-2-.9-2-2V11H10c-1.1 0-2-.9-2-2V7c0-1.1.9-2 2-2Z" stroke="#e6a95c" stroke-width="1.6"/>
+        <path d="M12 11h8M12 17h8M12 23h8" stroke="#e6a95c" stroke-width="1.2" opacity=".5"/>
+      </svg>
+      CaskSplit <small>Free tool</small>
+    </div>
+    <div class="top-spacer"></div>
+    <label class="note no-print" for="cur" style="margin-right:2px">Currency</label>
+    <select id="cur" class="no-print" aria-label="Currency">
+      <option value="USD">USD $</option>
+      <option value="GBP">GBP £</option>
+      <option value="EUR">EUR €</option>
+    </select>
+    <a class="btn btn-primary btn-sm no-print" href="index.html#pricing">Get the Pro workbook</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Split the barrel. <em>Not the spreadsheet.</em></h1>
+    <p>Work out what a barrel pick or a cask share really costs per bottle — including the angel's share, proofing water, duty, bottling and freight — then split it across your group so nobody argues and nobody ends up covering someone else's bottles.</p>
+    <div class="trust">
+      <span>Free, no signup</span>
+      <span>Nothing leaves your browser</span>
+      <span>Built for bourbon picks &amp; Scotch cask shares</span>
+    </div>
+  </section>
+
+  <div class="modes" role="tablist" aria-label="Calculation mode">
+    <button class="mode" role="tab" id="tab-barrel" aria-selected="true" aria-controls="panel-barrel" data-mode="barrel">
+      <span class="t">Barrel pick · bourbon &amp; rye</span>
+      <span class="s">53-gallon barrel, proofing water, bottle yield, per-member split</span>
+    </button>
+    <button class="mode" role="tab" id="tab-cask" aria-selected="false" aria-controls="panel-cask" data-mode="cask">
+      <span class="t">Cask share · Scotch &amp; others</span>
+      <span class="s">Bulk litres, ABV, duty, bottling — or sell the cask whole</span>
+    </button>
+  </div>
+
+  <div class="grid">
+    <!-- ================= INPUTS ================= -->
+    <div class="card" id="inputs">
+      <div class="card-h">
+        <h2>Your numbers</h2>
+        <div style="display:flex;gap:6px" class="no-print">
+          <button class="btn btn-sm btn-ghost" id="btn-sample">Load sample</button>
+          <button class="btn btn-sm btn-ghost btn-danger" id="btn-reset">Reset</button>
+        </div>
+      </div>
+      <div class="card-b">
+
+        <!-- ---------- BARREL FIELDS ---------- -->
+        <div id="panel-barrel">
+          <div class="sec">
+            <h3>The barrel</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="b_sizeGal">Barrel size <b>(US gallons)</b></label>
+                <div class="inp"><input id="b_sizeGal" type="number" step="0.5" min="0" value="53"><span class="suf">gal</span></div>
+              </div>
+              <div class="field">
+                <label for="b_years">Years in the barrel</label>
+                <div class="inp"><input id="b_years" type="number" step="0.5" min="0" value="6"><span class="suf">yr</span></div>
+              </div>
+              <div class="field">
+                <label for="b_lossPct">Angel's share <b>(% a year)</b></label>
+                <div class="inp"><input id="b_lossPct" type="number" step="0.1" min="0" max="15" value="4"><span class="suf">%</span></div>
+                <div class="hint">Kentucky rickhouses run 3–5%.</div>
+              </div>
+              <div class="field">
+                <label for="b_fillProof">Fill proof <b>(at dumping)</b></label>
+                <div class="inp"><input id="b_fillProof" type="number" step="0.1" min="0" value="125"><span class="suf">proof</span></div>
+              </div>
+              <div class="field">
+                <label for="b_dumpProof">Bottling proof</label>
+                <div class="inp"><input id="b_dumpProof" type="number" step="0.1" min="0" value="100"><span class="suf">proof</span></div>
+                <div class="hint">Same as fill proof = barrel strength.</div>
+              </div>
+              <div class="field">
+                <label for="b_dumpGalOverride">Gallons at dumping <b>(if the quote says)</b></label>
+                <div class="inp"><input id="b_dumpGalOverride" type="number" step="0.1" min="0" value="0"><span class="suf">gal</span></div>
+                <div class="hint">Leave 0 to estimate from size and years.</div>
+              </div>
+              <div class="field">
+                <label for="b_bottleMl">Bottle size</label>
+                <div class="inp"><input id="b_bottleMl" type="number" step="50" min="50" value="750"><span class="suf">ml</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <h3>What it costs (whole project)</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="b_barrelPrice">Barrel price <b>(as quoted)</b></label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_barrelPrice" type="number" step="50" min="0" value="8800"></div>
+              </div>
+              <div class="field">
+                <label for="b_freightIn">Freight, pick trip &amp; fees</label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_freightIn" type="number" step="10" min="0" value="450"></div>
+              </div>
+              <div class="field">
+                <label for="b_bottlingFee">Bottling fee <b>(per bottle)</b></label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_bottlingFee" type="number" step="0.25" min="0" value="1.5"></div>
+              </div>
+              <div class="field">
+                <label for="b_dryGoods">Labels, glass &amp; closure <b>(per bottle)</b></label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_dryGoods" type="number" step="0.25" min="0" value="3.5"></div>
+              </div>
+              <div class="field">
+                <label for="b_excise">Excise &amp; state tax <b>(per bottle)</b></label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_excise" type="number" step="0.25" min="0" value="2.14"></div>
+              </div>
+              <div class="field">
+                <label for="b_freightOut">Shipping the cases to members</label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_freightOut" type="number" step="10" min="0" value="0"></div>
+              </div>
+              <div class="field">
+                <label for="b_other">Other <b>(insurance, permits, tasting)</b></label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_other" type="number" step="10" min="0" value="0"></div>
+              </div>
+              <div class="field">
+                <label for="b_bufferPct">Safety buffer on member price</label>
+                <div class="inp"><input id="b_bufferPct" type="number" step="1" min="0" value="8"><span class="suf">%</span></div>
+                <div class="hint">Covers the yield coming in low.</div>
+              </div>
+              <div class="field">
+                <label for="b_retailComp">Retail comp <b>(same bottle in a shop)</b></label>
+                <div class="inp"><span class="pre" data-cur>$</span><input id="b_retailComp" type="number" step="1" min="0" value="75"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- CASK FIELDS ---------- -->
+        <div id="panel-cask" class="hide">
+          <div class="sec">
+            <h3>The cask</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="c_bulkL">Bulk litres at fill</label>
+                <div class="inp"><input id="c_bulkL" type="number" step="1" min="0" value="250"><span class="suf">L</span></div>
+              </div>
+              <div class="field">
+                <label for="c_abvFill">Fill strength</label>
+                <div class="inp"><input id="c_abvFill" type="number" step="0.1" min="0" value="63.5"><span class="suf">% ABV</span></div>
+              </div>
+              <div class="field">
+                <label for="c_years">Years held</label>
+                <div class="inp"><input id="c_years" type="number" step="0.5" min="0" value="10"><span class="suf">yr</span></div>
+              </div>
+              <div class="field">
+                <label for="c_evapPct">Evaporation a year</label>
+                <div class="inp"><input id="c_evapPct" type="number" step="0.1" min="0" max="20" value="2"><span class="suf">%</span></div>
+              </div>
+              <div class="field">
+                <label for="c_abvDrift">ABV drift a year <b>(drop)</b></label>
+                <div class="inp"><input id="c_abvDrift" type="number" step="0.05" min="0" value="0.35"><span class="suf">%</span></div>
+              </div>
+              <div class="field">
+                <label for="c_abvBottling">Bottling strength</label>
+                <div class="inp"><input id="c_abvBottling" type="number" step="0.1" min="20" value="46"><span class="suf">% ABV</span></div>
+              </div>
+              <div class="field">
+                <label for="c_bottleMl">Bottle size</label>
+                <div class="inp"><input id="c_bottleMl" type="number" step="50" min="50" value="700"><span class="suf">ml</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <h3>Costs to hold it</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="c_caskPrice">Cask purchase price</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_caskPrice" type="number" step="50" min="0" value="5000"></div>
+              </div>
+              <div class="field">
+                <label for="c_storageYr">Storage a year</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_storageYr" type="number" step="5" min="0" value="85"></div>
+              </div>
+              <div class="field">
+                <label for="c_insuranceYr">Insurance a year</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_insuranceYr" type="number" step="5" min="0" value="65"></div>
+              </div>
+              <div class="field">
+                <label for="c_dutyRepYr">Duty representative a year</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_dutyRepYr" type="number" step="10" min="0" value="0"></div>
+                <div class="hint">Compulsory if you own a cask in Scotland (~£250).</div>
+              </div>
+              <div class="field">
+                <label for="c_regaugeFee">Regauge, each</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_regaugeFee" type="number" step="5" min="0" value="75"></div>
+              </div>
+              <div class="field">
+                <label for="c_regaugeCount">Reauges over the hold</label>
+                <div class="inp"><input id="c_regaugeCount" type="number" step="1" min="0" value="3"><span class="suf">×</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <h3>Costs to get out</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="c_bottlingFee">Bottling fee <b>(per bottle)</b></label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_bottlingFee" type="number" step="0.5" min="0" value="5.5"></div>
+              </div>
+              <div class="field">
+                <label for="c_dryGoods">Glass, closure, label, box</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_dryGoods" type="number" step="0.5" min="0" value="4"></div>
+              </div>
+              <div class="field">
+                <label for="c_transport">Cask uplift &amp; transport</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_transport" type="number" step="25" min="0" value="700"></div>
+              </div>
+              <div class="field">
+                <label for="c_dutyPerLPA">Spirits duty <b>(per litre of pure alcohol)</b></label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_dutyPerLPA" type="number" step="0.01" min="0" value="33.99"></div>
+                <div class="hint">UK rate, HMRC Feb 2026. Check yours.</div>
+              </div>
+              <div class="field">
+                <label for="c_vatPct">VAT on duty &amp; goods</label>
+                <div class="inp"><input id="c_vatPct" type="number" step="1" min="0" value="20"><span class="suf">%</span></div>
+              </div>
+              <div class="field">
+                <label for="c_salesFeePct">Selling fees on bottles <b>(platform/merchant)</b></label>
+                <div class="inp"><input id="c_salesFeePct" type="number" step="0.1" min="0" value="3"><span class="suf">%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sec">
+            <h3>Two ways out</h3>
+            <div class="fields">
+              <div class="field">
+                <label for="c_caskSalePrice">Sell the cask whole for</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_caskSalePrice" type="number" step="50" min="0" value="9000"></div>
+              </div>
+              <div class="field">
+                <label for="c_commissionPct">Broker commission on a cask sale</label>
+                <div class="inp"><input id="c_commissionPct" type="number" step="0.5" min="0" value="10"><span class="suf">%</span></div>
+              </div>
+              <div class="field">
+                <label for="c_bottlePrice">Your bottle price</label>
+                <div class="inp"><span class="pre" data-cur>£</span><input id="c_bottlePrice" type="number" step="1" min="0" value="85"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= RESULTS ================= -->
+    <div class="results">
+      <div class="card">
+        <div class="card-h">
+          <h2 id="res-title">The numbers</h2>
+          <span class="pill" id="res-pill">Barrel pick</span>
+        </div>
+        <div class="card-b">
+          <div class="kpis">
+            <div class="kpi accent wide">
+              <div class="k">True cost per bottle</div>
+              <div class="v" id="k-cpb">—</div>
+              <div class="d" id="k-cpb-d">all costs in, every bottle out</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Total project cost</div>
+              <div class="v sm" id="k-total">—</div>
+              <div class="d" id="k-total-d">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Bottles out</div>
+              <div class="v sm" id="k-bottles">—</div>
+              <div class="d" id="k-bottles-d">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Member price / bottle</div>
+              <div class="v sm" id="k-mprice">—</div>
+              <div class="d" id="k-mprice-d">—</div>
+            </div>
+            <div class="kpi">
+              <div class="k">Per member <span id="k-pm-range" style="text-transform:none;letter-spacing:0"></span></div>
+              <div class="v sm" id="k-permember">—</div>
+              <div class="d" id="k-permember-d">—</div>
+            </div>
+          </div>
+
+          <div class="verdicts" id="verdicts" aria-live="polite"></div>
+
+          <div id="breakdown"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px" class="no-print">
+            <button class="btn btn-sm" id="btn-copy">Copy group summary</button>
+            <button class="btn btn-sm" id="btn-share">Copy share link</button>
+            <button class="btn btn-sm" id="btn-print">Print / PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MEMBERS ================= -->
+  <div class="card members" id="members">
+    <div class="card-h">
+      <h2 id="mem-title">The split</h2>
+      <span class="pill" id="mem-pill">0 members</span>
+    </div>
+    <div class="card-b">
+      <div style="overflow-x:auto">
+        <table class="mem">
+          <thead>
+            <tr>
+              <th style="width:38%">Member</th>
+              <th id="th-units" style="width:14%">Bottles</th>
+              <th style="width:16%">Paid</th>
+              <th style="width:16%">Owes</th>
+              <th style="width:16%">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="mem-body"></tbody>
+        </table>
+      </div>
+      <div class="mem-tools no-print">
+        <button class="btn btn-sm" id="btn-add">+ Add member</button>
+        <button class="btn btn-sm btn-ghost" id="btn-even">Split evenly</button>
+        <button class="btn btn-sm btn-ghost" id="btn-export">Export CSV</button>
+        <button class="btn btn-sm btn-ghost btn-danger" id="btn-clear-mem">Clear list</button>
+      </div>
+      <div class="totals" id="mem-totals"></div>
+      <p class="note" style="margin:12px 0 0">Balances are what each member owes at the member price — not what your group charges them. If your club collects in a different way, put the real amount in <b>Paid</b> and the tool keeps the running balance.</p>
+    </div>
+  </div>
+
+  <details class="how">
+    <summary>How the math works (and where the defaults come from)</summary>
+    <div class="in">
+      <p><b>Barrel pick.</b> Volume at dumping is <code>size × (1 − loss)^years</code>. Proofing to a lower strength adds water, so bottled volume is <code>dump volume × (fill proof ÷ bottling proof)</code>. Bottles are that volume divided by bottle size, rounded down. Total cost adds the barrel, freight and every per-bottle cost across the bottles that actually come out — that is why the cost per bottle moves when the yield moves.</p>
+      <p><b>Cask share.</b> Liquid left is <code>bulk litres × (1 − evaporation)^years</code>; strength drops by the ABV drift. Litres of pure alcohol (LPA) is the number duty is charged on, and it does not change when you dilute at bottling — but bottle count does: <code>LPA ÷ bottling ABV</code>. A cask that needs to be cut to stay above 40% ABV can no longer legally be sold as Scotch whisky, and the tool warns you.</p>
+      <p><b>Defaults are starting points, not quotes.</b> Set them from your own paperwork:</p>
+      <ul>
+        <li>Bourbon barrel: 53 US gallons, 3–5% angel's share a year in Kentucky, typically 150–240 finished 750 ml bottles depending on age and proof (<a href="https://louisvillerickhouse.com/how-many-bottles-in-a-bourbon-barrel" rel="noopener" target="_blank">Louisville Rickhouse</a>, <a href="https://pourpicks.app/articles/how-many-bottles-in-a-barrel-of-bourbon" rel="noopener" target="_blank">Pour Picks</a>); private picks commonly run $5,000–$13,000 a barrel (<a href="https://kentuckybarrelpicks.com/guide/" rel="noopener" target="_blank">Kentucky Barrel Picks</a>).</li>
+        <li>Scotch cask: about 2% volume lost a year and a small ABV drop a year in Scotland (<a href="https://cask.directory/CASK-CALCULATOR.pdf" rel="noopener" target="_blank">Cask Directory</a>); UK spirits duty £33.99 per LPA from February 2026, plus VAT (<a href="https://www.whiskycaskgroup.com/cask-assessment/" rel="noopener" target="_blank">Whisky Cask Group</a>); storage, insurance, regauge and duty-representative costs vary by warehouse and broker (<a href="https://www.12x75.com/whisky-cask-return-calculator/" rel="noopener" target="_blank">12×75</a>).</li>
+      </ul>
+      <p><b>What this is not.</b> Not financial, tax or legal advice, and not a valuation. Cask investment is unregulated in the UK, returns are not guaranteed, and duty and fee rates change. Check every number against your own quote before you spend or collect money.</p>
+    </div>
+  </details>
+
+  <footer class="foot">
+    <span>© <span id="yr">2026</span> CaskSplit</span>
+    <a href="index.html">Product page</a>
+    <a href="legal/terms.html">Terms</a>
+    <a href="legal/privacy.html">Privacy</a>
+    <a href="legal/refund.html">Refunds</a>
+    <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ==== ENGINE START ==== */
+/* Pure calculation engine. No DOM access — kept separate so it can be unit-tested. */
+var CaskSplit = (function () {
+  "use strict";
+
+  function num(v, d) {
+    var n = parseFloat(v);
+    return isFinite(n) ? n : (d === undefined ? 0 : d);
+  }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function sum(arr) { var t = 0; for (var i = 0; i < arr.length; i++) t += num(arr[i]); return t; }
+
+  var OZ_PER_GAL = 128;
+  var OZ_PER_ML = 1 / 29.5735;
+
+  function calcBarrel(b, members) {
+    var loss = clamp(num(b.lossPct), 0, 20) / 100;
+    var years = Math.max(0, num(b.years));
+    var sizeGal = Math.max(0, num(b.sizeGal));
+    var estGal = sizeGal * Math.pow(1 - loss, years);
+    var override = num(b.dumpGalOverride);
+    var galAtDump = override > 0 ? override : estGal;
+
+    var fillProof = Math.max(0, num(b.fillProof));
+    var dumpProof = Math.max(0, num(b.dumpProof));
+    var proofFactor = (fillProof > 0 && dumpProof > 0) ? fillProof / dumpProof : 1;
+
+    var ozBottling = galAtDump * OZ_PER_GAL * proofFactor;
+    var mlBottling = ozBottling / OZ_PER_ML;
+    var bottleMl = Math.max(50, num(b.bottleMl, 750));
+    var bottles = Math.max(0, Math.floor(mlBottling / bottleMl));
+    var proofAdded = Math.max(0, mlBottling - galAtDump * OZ_PER_GAL / OZ_PER_ML);
+
+    var perBottleCosts = num(b.bottlingFee) + num(b.dryGoods) + num(b.excise);
+    var barrelPrice = num(b.barrelPrice);
+    var freightIn = num(b.freightIn);
+    var freightOut = num(b.freightOut);
+    var other = num(b.other);
+    var totalCost = barrelPrice + freightIn + freightOut + other + bottles * perBottleCosts;
+    var costPerBottle = bottles > 0 ? totalCost / bottles : 0;
+
+    var bufferPct = Math.max(0, num(b.bufferPct));
+    var memberPrice = costPerBottle * (1 + bufferPct / 100);
+
+    var units = members.map(function (m) { return Math.max(0, Math.floor(num(m.units))); });
+    var memberBottles = sum(units);
+    var unallocated = bottles - memberBottles;
+    var revenue = memberBottles * memberPrice;
+    var surplus = revenue - totalCost;
+    var exposure = unallocated > 0 ? unallocated * costPerBottle : 0;
+
+    var retailComp = Math.max(0, num(b.retailComp));
+    var marketValue = bottles * retailComp;
+    var savingsPerBottle = retailComp - memberPrice;
+    var flipProfit = retailComp > 0 ? (retailComp - costPerBottle) * bottles : 0;
+
+    var owed = units.map(function (u) { return u * memberPrice; });
+    var paid = members.map(function (m) { return num(m.paid); });
+    var balances = members.map(function (m, i) { return paid[i] - owed[i]; });
+    var maxOwed = owed.length ? Math.max.apply(null, owed) : 0;
+    var minOwed = owed.length ? Math.min.apply(null, owed) : 0;
+    var totalOwed = sum(owed);
+    var totalPaid = sum(paid);
+
+    return {
+      mode: "barrel",
+      gallonsAtDump: galAtDump,
+      gallonsEstimated: override <= 0,
+      proofFactor: proofFactor,
+      litresBottling: mlBottling / 1000,
+      bottles: bottles,
+      proofAddedMl: proofAdded,
+      costs: { barrel: barrelPrice, freightIn: freightIn, freightOut: freightOut, other: other,
+               perBottle: bottles * perBottleCosts, bottlingFee: bottles * num(b.bottlingFee),
+               dryGoods: bottles * num(b.dryGoods), excise: bottles * num(b.excise) },
+      totalCost: totalCost,
+      costPerBottle: costPerBottle,
+      memberPrice: memberPrice,
+      memberBottles: memberBottles,
+      unallocated: unallocated,
+      revenue: revenue,
+      surplus: surplus,
+      exposure: exposure,
+      marketValue: marketValue,
+      savingsPerBottle: savingsPerBottle,
+      flipProfit: flipProfit,
+      owed: owed, paid: paid, balances: balances,
+      maxOwed: maxOwed, minOwed: minOwed, totalOwed: totalOwed, totalPaid: totalPaid
+    };
+  }
+
+  function calcCask(c, members) {
+    var years = Math.max(0, num(c.years));
+    var bulkL = Math.max(0, num(c.bulkL));
+    var evap = clamp(num(c.evapPct), 0, 30) / 100;
+    var litresNow = bulkL * Math.pow(1 - evap, years);
+
+    var abvFill = Math.max(0, num(c.abvFill));
+    var abvNow = Math.max(0, abvFill - Math.max(0, num(c.abvDrift)) * years);
+    var lpa = litresNow * abvNow / 100;
+
+    var abvBottling = Math.max(1, num(c.abvBottling, 46));
+    var litresAtBottling = lpa / (abvBottling / 100);
+    var bottleMl = Math.max(50, num(c.bottleMl, 700));
+    var bottles = Math.max(0, Math.floor(litresAtBottling / (bottleMl / 1000)));
+
+    var storage = num(c.storageYr) * years;
+    var insurance = num(c.insuranceYr) * years;
+    var dutyRep = num(c.dutyRepYr) * years;
+    var regauge = num(c.regaugeFee) * Math.max(0, num(c.regaugeCount));
+    var holding = storage + insurance + dutyRep + regauge;
+
+    var caskPrice = num(c.caskPrice);
+    var duty = lpa * num(c.dutyPerLPA);
+    var vatPct = clamp(num(c.vatPct), 0, 30) / 100;
+    var vatOnDuty = duty * vatPct;
+    var bottling = bottles * (num(c.bottlingFee) + num(c.dryGoods));
+    var transport = num(c.transport);
+
+    var costToBottle = caskPrice + holding + duty + vatOnDuty + bottling + transport;
+    var costPerBottle = bottles > 0 ? costToBottle / bottles : 0;
+
+    var salesFeePct = clamp(num(c.salesFeePct), 0, 50) / 100;
+    var bottlePrice = Math.max(0, num(c.bottlePrice));
+    var netBottled = bottles * bottlePrice * (1 - salesFeePct);
+    var profitBottled = netBottled - costToBottle;
+
+    var commissionPct = clamp(num(c.commissionPct), 0, 50) / 100;
+    var caskSale = Math.max(0, num(c.caskSalePrice));
+    var netCask = caskSale * (1 - commissionPct);
+    var costToSellCask = caskPrice + holding;
+    var profitCask = netCask - costToSellCask;
+
+    var breakevenBottle = bottles > 0 ? costToBottle / bottles / (1 - salesFeePct || 1) : 0;
+    var breakevenCask = (1 - commissionPct) > 0 ? costToSellCask / (1 - commissionPct) : 0;
+
+    var better = profitBottled >= profitCask ? "bottle" : "cask";
+    var gap = Math.abs(profitBottled - profitCask);
+
+    var shares = members.map(function (m) { return Math.max(0, num(m.units)); });
+    var totalShares = sum(shares);
+    var owed = shares.map(function (s) { return totalShares > 0 ? s / totalShares * costToBottle : 0; });
+    var paid = members.map(function (m) { return num(m.paid); });
+    var balances = members.map(function (m, i) { return paid[i] - owed[i]; });
+
+    var roiCask = costToSellCask > 0 ? profitCask / costToSellCask : 0;
+    var roiBottled = costToBottle > 0 ? profitBottled / costToBottle : 0;
+    function annual(roi, yrs) { return yrs > 0 ? Math.pow(1 + Math.max(-0.99, roi), 1 / yrs) - 1 : roi; }
+
+    return {
+      mode: "cask",
+      years: years,
+      litresNow: litresNow,
+      abvNow: abvNow,
+      lpa: lpa,
+      litresAtBottling: litresAtBottling,
+      bottles: bottles,
+      costs: { cask: caskPrice, storage: storage, insurance: insurance, dutyRep: dutyRep,
+               regauge: regauge, holding: holding, duty: duty, vatOnDuty: vatOnDuty,
+               bottling: bottling, transport: transport },
+      totalCost: costToBottle,
+      costPerBottle: costPerBottle,
+      breakevenBottle: breakevenBottle,
+      breakevenCask: breakevenCask,
+      netBottled: netBottled,
+      profitBottled: profitBottled,
+      netCask: netCask,
+      costToSellCask: costToSellCask,
+      profitCask: profitCask,
+      better: better,
+      gap: gap,
+      roiCask: roiCask,
+      roiBottled: roiBottled,
+      annualCask: annual(roiCask, years),
+      annualBottled: annual(roiBottled, years),
+      totalShares: totalShares,
+      owed: owed, paid: paid, balances: balances,
+      maxOwed: owed.length ? Math.max.apply(null, owed) : 0,
+      minOwed: owed.length ? Math.min.apply(null, owed) : 0,
+      totalOwed: sum(owed), totalPaid: sum(paid)
+    };
+  }
+
+  function calc(state) {
+    var members = state.members || [];
+    return state.mode === "cask" ? calcCask(state.cask, members) : calcBarrel(state.barrel, members);
+  }
+
+  /* Even split of `total` units across `n` members, remainder to the first rows. */
+  function evenSplit(total, n) {
+    total = Math.max(0, Math.floor(num(total)));
+    if (n <= 0) return [];
+    var base = Math.floor(total / n), rem = total % n, out = [];
+    for (var i = 0; i < n; i++) out.push(base + (i < rem ? 1 : 0));
+    return out;
+  }
+
+  return { calc: calc, calcBarrel: calcBarrel, calcCask: calcCask, evenSplit: evenSplit, num: num, sum: sum };
+})();
+/* ==== ENGINE END ==== */
+</script>
+
+<script>
+/* ==== UI ==== */
+(function () {
+  "use strict";
+
+  var LS_KEY = "casksplit.v1";
+  var SYMBOLS = { USD: "$", GBP: "£", EUR: "€" };
+
+  var defaultBarrel = {
+    sizeGal: 53, years: 6, lossPct: 4, fillProof: 125, dumpProof: 100, dumpGalOverride: 0, bottleMl: 750,
+    barrelPrice: 8800, freightIn: 450, bottlingFee: 1.5, dryGoods: 3.5, excise: 2.14, freightOut: 0,
+    other: 0, bufferPct: 8, retailComp: 75
+  };
+  var defaultCask = {
+    bulkL: 250, abvFill: 63.5, years: 10, evapPct: 2, abvDrift: 0.35, abvBottling: 46, bottleMl: 700,
+    caskPrice: 5000, storageYr: 85, insuranceYr: 65, dutyRepYr: 0, regaugeFee: 75, regaugeCount: 3,
+    bottlingFee: 5.5, dryGoods: 4, transport: 700, dutyPerLPA: 33.99, vatPct: 20, salesFeePct: 3,
+    caskSalePrice: 9000, commissionPct: 10, bottlePrice: 85
+  };
+
+  var state = {
+    mode: "barrel",
+    currency: "USD",
+    barrel: Object.assign({}, defaultBarrel),
+    cask: Object.assign({}, defaultCask),
+    members: []
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var fmtCache = {};
+  function fmt(n, opts) {
+    opts = opts || {};
+    var cur = state.currency;
+    var key = cur + (opts.max !== undefined ? ":" + opts.max : "") + (opts.zeros ? ":z" : "");
+    if (!fmtCache[key]) {
+      fmtCache[key] = new Intl.NumberFormat("en-US", {
+        style: "currency", currency: cur,
+        minimumFractionDigits: opts.zeros ? 0 : 2,
+        maximumFractionDigits: opts.max !== undefined ? opts.max : 2
+      });
+    }
+    if (!isFinite(n)) n = 0;
+    return fmtCache[key].format(n);
+  }
+  function fmt0(n) { return fmt(n, { zeros: true, max: 0 }); }
+  function pct(n) { return (isFinite(n) ? (n * 100).toFixed(1) : "0.0") + "%"; }
+
+  /* ---------- field wiring ---------- */
+  var FIELDS = {
+    barrel: ["sizeGal","years","lossPct","fillProof","dumpProof","dumpGalOverride","bottleMl","barrelPrice",
+             "freightIn","bottlingFee","dryGoods","excise","freightOut","other","bufferPct","retailComp"],
+    cask: ["bulkL","abvFill","years","evapPct","abvDrift","abvBottling","bottleMl","caskPrice","storageYr",
+           "insuranceYr","dutyRepYr","regaugeFee","regaugeCount","bottlingFee","dryGoods","transport",
+           "dutyPerLPA","vatPct","salesFeePct","caskSalePrice","commissionPct","bottlePrice"]
+  };
+
+  function readInputs() {
+    FIELDS.barrel.forEach(function (k) {
+      var el = $("b_" + k); if (el) state.barrel[k] = CaskSplit.num(el.value, defaultBarrel[k]);
+    });
+    FIELDS.cask.forEach(function (k) {
+      var el = $("c_" + k); if (el) state.cask[k] = CaskSplit.num(el.value, defaultCask[k]);
+    });
+  }
+  function writeInputs() {
+    FIELDS.barrel.forEach(function (k) {
+      var el = $("b_" + k); if (el) el.value = state.barrel[k];
+    });
+    FIELDS.cask.forEach(function (k) {
+      var el = $("c_" + k); if (el) el.value = state.cask[k];
+    });
+    $("cur").value = state.currency;
+    updateCurrencySymbols();
+  }
+  function updateCurrencySymbols() {
+    var s = SYMBOLS[state.currency] || "$";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cur]"), function (el) {
+      el.textContent = (el.classList.contains("pre") ? "" : "") + s;
+    });
+    fmtCache = {};
+  }
+
+  /* ---------- members ---------- */
+  function renderMembers() {
+    var body = $("mem-body");
+    body.innerHTML = "";
+    if (!state.members.length) {
+      state.members.push({ name: "", units: 0, paid: 0 });
+    }
+    state.members.forEach(function (m, i) {
+      var tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td><input class="name" data-i="' + i + '" data-k="name" value="' + escapeAttr(m.name || "") + '" placeholder="Member ' + (i + 1) + '"></td>' +
+        '<td><input type="number" min="0" step="1" data-i="' + i + '" data-k="units" value="' + (m.units || 0) + '"></td>' +
+        '<td><input type="number" min="0" step="0.01" data-i="' + i + '" data-k="paid" value="' + (m.paid || 0) + '"></td>' +
+        '<td data-cell="owed"></td>' +
+        '<td data-cell="bal"></td>';
+      body.appendChild(tr);
+    });
+    Array.prototype.forEach.call(body.querySelectorAll("input"), function (el) {
+      el.addEventListener("input", function () {
+        var i = +el.dataset.i, k = el.dataset.k;
+        state.members[i][k] = k === "name" ? el.value : CaskSplit.num(el.value);
+        renderResults();
+        save();
+      });
+    });
+  }
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  }
+  function paintMemberCells(r) {
+    var rows = $("mem-body").querySelectorAll("tr");
+    for (var i = 0; i < rows.length; i++) {
+      var owed = r.owed[i] || 0, bal = r.balances[i] || 0;
+      rows[i].querySelector('[data-cell="owed"]').textContent = fmt(owed);
+      var cell = rows[i].querySelector('[data-cell="bal"]');
+      cell.textContent = fmt(bal);
+      rows[i].className = bal < -0.005 ? "bal-owe" : (bal > 0.005 ? "bal-credit" : "");
+    }
+  }
+
+  /* ---------- rendering ---------- */
+  function verdict(level, icon, text) {
+    return '<div class="verdict ' + level + '"><span class="ic">' + icon + "</span><span>" + text + "</span></div>";
+  }
+
+  function renderResults() {
+    readInputs();
+    var r = CaskSplit.calc(state);
+    var isBarrel = state.mode === "barrel";
+    $("res-pill").textContent = isBarrel ? "Barrel pick" : "Cask share";
+    $("th-units").textContent = isBarrel ? "Bottles" : "Shares";
+
+    if (isBarrel) {
+      $("k-cpb").textContent = fmt(r.costPerBottle);
+      $("k-cpb-d").textContent = "all in, per bottle that actually comes out";
+      $("k-total").textContent = fmt0(r.totalCost);
+      $("k-total-d").textContent = "barrel + bottling + every fee";
+      $("k-bottles").textContent = r.bottles.toLocaleString("en-US");
+      $("k-bottles-d").textContent = r.gallonsAtDump.toFixed(1) + " gal at dumping" + (r.gallonsEstimated ? " (estimated)" : "") +
+        " · " + r.litresBottling.toFixed(0) + " L bottled";
+      $("k-mprice").textContent = fmt(r.memberPrice);
+      $("k-mprice-d").textContent = state.barrel.bufferPct + "% buffer over cost";
+      $("k-permember").textContent = r.maxOwed > 0 ? fmt(r.minOwed) + "–" + fmt(r.maxOwed) : "—";
+      $("k-permember-d").textContent = r.memberBottles > 0 ? r.memberBottles + " bottles allocated" : "add members below";
+    } else {
+      $("k-cpb").textContent = fmt(r.costPerBottle);
+      $("k-cpb-d").textContent = "bottling route, all costs in";
+      $("k-total").textContent = fmt0(r.totalCost);
+      $("k-total-d").textContent = "cask + holding + duty + bottling";
+      $("k-bottles").textContent = r.bottles.toLocaleString("en-US");
+      $("k-bottles-d").textContent = r.litresAtBottling.toFixed(0) + " L at " + state.cask.abvBottling + "% · " +
+        r.lpa.toFixed(1) + " LPA";
+      $("k-mprice").textContent = fmt(r.breakevenBottle);
+      $("k-mprice-d").textContent = "break-even bottle price";
+      $("k-permember").textContent = r.totalShares > 0 ? fmt(r.minOwed) + "–" + fmt(r.maxOwed) : "—";
+      $("k-permember-d").textContent = r.totalShares > 0 ? r.totalShares + " shares" : "add members below";
+    }
+
+    /* verdicts */
+    var v = [];
+    if (isBarrel) {
+      if (r.bottles <= 0) {
+        v.push(verdict("bad", "!", "No bottles yet — check barrel size, proof and bottle size."));
+      }
+      if (r.unallocated > 0 && r.memberBottles > 0) {
+        v.push(verdict("warn", "!", "You have <b>" + r.unallocated + " bottles unallocated</b>. At " + fmt(r.costPerBottle) +
+          " each that is <b>" + fmt(r.exposure) + "</b> you are covering unless someone takes them."));
+      }
+      if (r.unallocated < 0) {
+        v.push(verdict("bad", "!", "The split is <b>" + (-r.unallocated) + " bottles short</b> of what the barrel yields. " +
+          "Either lower allocations or plan to buy extra at retail for " + fmt(Math.abs(r.unallocated) * state.barrel.retailComp) + "."));
+      }
+      if (r.memberBottles > 0 && r.unallocated === 0) {
+        v.push(verdict("ok", "✓", "Every bottle is allocated. Members cover <b>" + fmt(r.totalOwed) +
+          "</b> of the " + fmt(r.totalCost) + " project cost" + (r.surplus >= 0 ? " with " + fmt(r.surplus) + " left in the pot." : " — " + fmt(-r.surplus) + " short.")));
+      }
+      if (state.barrel.retailComp > 0) {
+        v.push(verdict(r.savingsPerBottle >= 0 ? "ok" : "info", r.savingsPerBottle >= 0 ? "✓" : "i",
+          "Against a " + fmt(state.barrel.retailComp) + " retail comp, members pay " + fmt(r.memberPrice) +
+          " — <b>" + (r.savingsPerBottle >= 0 ? "saving " : "paying ") + fmt(Math.abs(r.savingsPerBottle)) + " a bottle</b>." +
+          (r.flipProfit > 0 && state.barrel.retailComp > r.memberPrice ? " The barrel's retail value is " + fmt(r.marketValue) + "." : "")));
+      }
+      if (r.proofAddedMl > 0 && r.bottles > 0) {
+        v.push(verdict("info", "i", "Proofing down adds about " + (r.proofAddedMl / 1000).toFixed(0) +
+          " L of water — that is " + Math.round(r.proofAddedMl / state.barrel.bottleMl) + " of the " + r.bottles + " bottles."));
+      }
+    } else {
+      if (r.abvNow < 40) {
+        v.push(verdict("bad", "!", "Strength falls to <b>" + r.abvNow.toFixed(1) + "%</b> after " + r.years +
+          " years — below 40% it can no longer be sold as Scotch whisky. Bottle sooner or accept a different spirit category."));
+      }
+      if (r.bottles <= 0) v.push(verdict("bad", "!", "No bottles yet — check the litres, ABV and bottle size."));
+      if (r.profitCask >= 0 || r.profitBottled >= 0) {
+        v.push(verdict(r.gap > 0 ? "ok" : "info", "✓",
+          "<b>" + (r.better === "bottle" ? "Bottling" : "Selling the cask") + " wins by " + fmt(r.gap) + "</b>. " +
+          "Sell whole: " + fmt(r.profitCask) + " profit (" + pct(r.roiCask) + " total, " + pct(r.annualCask) + "/yr). " +
+          "Bottle at " + fmt(state.cask.bottlePrice) + ": " + fmt(r.profitBottled) + " (" + pct(r.roiBottled) + ", " + pct(r.annualBottled) + "/yr)."));
+      }
+      if (r.profitBottled < 0 && r.profitCask < 0) {
+        v.push(verdict("bad", "!", "Both exits lose money at these numbers. Cost per bottle is " + fmt(r.costPerBottle) +
+          "; you priced bottles at " + fmt(state.cask.bottlePrice) + "."));
+      }
+      if (state.cask.dutyPerLPA > 0 && r.bottles > 0) {
+        v.push(verdict("info", "i", "Duty alone is <b>" + fmt(r.costs.duty) + "</b> (" + r.lpa.toFixed(1) + " LPA × " +
+          fmt(state.cask.dutyPerLPA) + "), plus " + fmt(r.costs.vatOnDuty) + " VAT — " + fmt((r.costs.duty + r.costs.vatOnDuty) / r.bottles) + " of every bottle."));
+      }
+      v.push(verdict("info", "i", "Sell the cask for at least <b>" + fmt(r.breakevenCask) + "</b> to break even, or bottle and clear " +
+        fmt(r.breakevenBottle) + " a bottle."));
+    }
+    $("verdicts").innerHTML = v.join("");
+
+    /* breakdown */
+    var rows = [];
+    if (isBarrel) {
+      rows.push(["Barrel", r.costs.barrel]);
+      if (r.costs.freightIn) rows.push(["Freight, trip and fees", r.costs.freightIn]);
+      rows.push(["Bottling — " + r.bottles + " × " + fmt(state.barrel.bottlingFee), r.costs.bottlingFee]);
+      rows.push(["Glass, label, closure", r.costs.dryGoods]);
+      if (state.barrel.excise) rows.push(["Excise &amp; state tax", r.costs.excise]);
+      if (r.costs.freightOut) rows.push(["Shipping to members", r.costs.freightOut]);
+      if (r.costs.other) rows.push(["Other", r.costs.other]);
+      rows.push(["TOTAL", r.totalCost, "total"]);
+      rows.push(["Per bottle", r.costPerBottle, "total"]);
+    } else {
+      rows.push(["Cask", r.costs.cask]);
+      rows.push(["Storage over " + r.years + " yr", r.costs.storage]);
+      rows.push(["Insurance", r.costs.insurance]);
+      if (r.costs.dutyRep) rows.push(["Duty representative", r.costs.dutyRep]);
+      rows.push(["Reauges", r.costs.regauge]);
+      rows.push(["Spirits duty — " + r.lpa.toFixed(1) + " LPA", r.costs.duty]);
+      rows.push(["VAT on duty", r.costs.vatOnDuty]);
+      rows.push(["Bottling &amp; dry goods — " + r.bottles + " bottles", r.costs.bottling]);
+      rows.push(["Cask uplift &amp; transport", r.costs.transport]);
+      rows.push(["TOTAL TO BOTTLE", r.totalCost, "total"]);
+      rows.push(["Per bottle", r.costPerBottle, "total"]);
+      rows.push(["Net if sold as a cask", r.netCask, "sub"]);
+    }
+    $("breakdown").innerHTML = '<table class="break">' + rows.map(function (row) {
+      var cls = row[2] ? ' class="' + row[2] + '"' : "";
+      return "<tr" + cls + "><td>" + row[0] + "</td><td>" + fmt(row[1]) + "</td></tr>";
+    }).join("") + "</table>";
+
+    /* members */
+    paintMemberCells(r);
+    var n = state.members.length;
+    $("mem-pill").textContent = n + (n === 1 ? " member" : " members");
+    $("mem-title").textContent = isBarrel ? "The split — who gets what" : "The split — who owns what share";
+    var totals = [];
+    if (isBarrel) {
+      totals.push("Allocated <b>" + r.memberBottles + "</b> of <b>" + r.bottles + "</b> bottles");
+      totals.push("Collected <b>" + fmt(r.totalPaid) + "</b> of <b>" + fmt(r.totalOwed) + "</b> owed");
+      if (r.unallocated !== 0) totals.push("Open <b>" + r.unallocated + "</b>");
+    } else {
+      totals.push("Shares <b>" + r.totalShares + "</b>");
+      totals.push("Paid <b>" + fmt(r.totalPaid) + "</b> of <b>" + fmt(r.totalOwed) + "</b> owed");
+      totals.push("Share cost <b>" + fmt(r.totalShares > 0 ? r.totalCost / r.totalShares : 0) + "</b>");
+    }
+    $("mem-totals").innerHTML = totals.map(function (t) { return "<span>" + t + "</span>"; }).join("");
+  }
+
+  /* ---------- persistence ---------- */
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return false;
+      var s = JSON.parse(raw);
+      if (!s || !s.barrel) return false;
+      state.mode = s.mode === "cask" ? "cask" : "barrel";
+      state.currency = SYMBOLS[s.currency] ? s.currency : "USD";
+      state.currencyManual = !!s.currencyManual;
+      state.barrel = Object.assign({}, defaultBarrel, s.barrel || {});
+      state.cask = Object.assign({}, defaultCask, s.cask || {});
+      state.members = Array.isArray(s.members) && s.members.length ? s.members : [];
+      return true;
+    } catch (e) { return false; }
+  }
+  function fromHash() {
+    try {
+      var h = location.hash.replace(/^#s=/, "");
+      if (!h || location.hash.indexOf("#s=") !== 0) return false;
+      var json = decodeURIComponent(escape(atob(h.replace(/-/g, "+").replace(/_/g, "/"))));
+      var s = JSON.parse(json);
+      if (!s || !s.barrel) return false;
+      state.mode = s.mode === "cask" ? "cask" : "barrel";
+      state.currency = SYMBOLS[s.currency] ? s.currency : "USD";
+      state.currencyManual = !!s.currencyManual;
+      state.barrel = Object.assign({}, defaultBarrel, s.barrel);
+      state.cask = Object.assign({}, defaultCask, s.cask || {});
+      state.members = s.members || [];
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- toast ---------- */
+  var toastTimer;
+  function toast(msg) {
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- actions ---------- */
+  function setMode(mode) {
+    var changing = state.mode !== mode;
+    state.mode = mode;
+    $("tab-barrel").setAttribute("aria-selected", mode === "barrel" ? "true" : "false");
+    $("tab-cask").setAttribute("aria-selected", mode === "cask" ? "true" : "false");
+    $("panel-barrel").classList.toggle("hide", mode !== "barrel");
+    $("panel-cask").classList.toggle("hide", mode !== "cask");
+    // Casks are priced in GBP by default, barrel picks in USD — unless the user picked a currency themselves.
+    if (changing && !state.currencyManual) {
+      state.currency = mode === "cask" ? "GBP" : "USD";
+    }
+    $("cur").value = state.currency;
+    updateCurrencySymbols();
+    renderResults();
+    save();
+  }
+
+  function loadSample() {
+    if (state.mode === "barrel") {
+      state.barrel = Object.assign({}, defaultBarrel, {
+        barrelPrice: 8800, freightIn: 450, bottlingFee: 1.5, dryGoods: 3.5, excise: 2.14,
+        years: 6, lossPct: 4, fillProof: 125, dumpProof: 100, bufferPct: 8, retailComp: 75
+      });
+      state.members = [
+        { name: "Alex", units: 55, paid: 2000 },
+        { name: "Priya", units: 50, paid: 1800 },
+        { name: "Marcus", units: 45, paid: 1600 },
+        { name: "Dana", units: 42, paid: 1500 },
+        { name: "Sam", units: 39, paid: 1400 },
+        { name: "Club shelf", units: 30, paid: 0 }
+      ];
+    } else {
+      state.cask = Object.assign({}, defaultCask);
+      state.members = [
+        { name: "You", units: 1, paid: 1200 },
+        { name: "Friend A", units: 1, paid: 900 },
+        { name: "Friend B", units: 1, paid: 900 },
+        { name: "Friend C", units: 1, paid: 900 }
+      ];
+    }
+    writeInputs();
+    renderMembers();
+    renderResults();
+    save();
+    toast("Sample loaded");
+  }
+
+  function reset() {
+    state.barrel = Object.assign({}, defaultBarrel);
+    state.cask = Object.assign({}, defaultCask);
+    state.members = [{ name: "", units: 0, paid: 0 }];
+    writeInputs();
+    renderMembers();
+    renderResults();
+    save();
+    toast("Reset to defaults");
+  }
+
+  function splitEvenly() {
+    var r = CaskSplit.calc(state);
+    var n = Math.max(1, state.members.length);
+    var parts;
+    if (state.mode === "barrel") {
+      parts = CaskSplit.evenSplit(r.bottles, n);
+    } else {
+      parts = [];
+      for (var i = 0; i < n; i++) parts.push(1);  // equal one-share-each split for a cask
+    }
+    state.members.forEach(function (m, i) { m.units = parts[i]; });
+    renderMembers();
+    renderResults();
+    save();
+    toast((state.mode === "barrel" ? "Bottles" : "Shares") + " divided across " + n + (n === 1 ? " member" : " members"));
+  }
+
+  function csv() {
+    var r = CaskSplit.calc(state);
+    var isBarrel = state.mode === "barrel";
+    var unit = isBarrel ? "Bottles" : "Shares";
+    var lines = [["Member", unit, "Paid", "Owes", "Balance"].join(",")];
+    state.members.forEach(function (m, i) {
+      var name = (m.name || "Member " + (i + 1)).replace(/"/g, '""');
+      lines.push(['"' + name + '"', m.units || 0, (m.paid || 0).toFixed(2),
+        (r.owed[i] || 0).toFixed(2), (r.balances[i] || 0).toFixed(2)].join(","));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "casksplit-" + (isBarrel ? "barrel" : "cask") + ".csv";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    toast("CSV downloaded");
+  }
+
+  function summaryText() {
+    var r = CaskSplit.calc(state);
+    var isBarrel = state.mode === "barrel";
+    var out = [];
+    if (isBarrel) {
+      out.push("BARREL PICK — " + r.bottles + " bottles out, " + fmt(r.costPerBottle) + " a bottle.");
+      out.push("Total cost " + fmt(r.totalCost) + " · member price " + fmt(r.memberPrice) + " (" + state.barrel.bufferPct + "% buffer)");
+      out.push("Allocated " + r.memberBottles + " of " + r.bottles + (r.unallocated !== 0 ? " · open " + r.unallocated : ""));
+      state.members.forEach(function (m, i) {
+        out.push("• " + (m.name || "Member " + (i + 1)) + ": " + (m.units || 0) + " bottles, owes " + fmt(r.owed[i] || 0) +
+          ", paid " + fmt(m.paid || 0) + ", balance " + fmt(r.balances[i] || 0));
+      });
+    } else {
+      out.push("CASK SHARE — " + r.bottles + (state.cask.bottleMl === 700 ? " × 70cl" : " bottles") + " at " + state.cask.abvBottling + "% ABV.");
+      out.push("Cost to bottle " + fmt(r.totalCost) + " · " + fmt(r.costPerBottle) + " a bottle · break-even " + fmt(r.breakevenBottle));
+      out.push("Sell cask: " + fmt(r.profitCask) + " profit · Bottle & sell: " + fmt(r.profitBottled) + " → " +
+        (r.better === "bottle" ? "bottling wins" : "selling whole wins") + " by " + fmt(r.gap));
+      state.members.forEach(function (m, i) {
+        out.push("• " + (m.name || "Member " + (i + 1)) + ": " + (m.units || 0) + " shares, owes " + fmt(r.owed[i] || 0) +
+          ", balance " + fmt(r.balances[i] || 0));
+      });
+    }
+    out.push("— calculated with CaskSplit");
+    return out.join("\n");
+  }
+
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); })
+        .catch(function () { fallbackCopy(text, okMsg); });
+    } else { fallbackCopy(text, okMsg); }
+  }
+  function fallbackCopy(text, okMsg) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast(okMsg); } catch (e) { toast("Copy failed — select the text manually"); }
+    document.body.removeChild(ta);
+  }
+
+  function shareLink() {
+    readInputs();
+    var json = JSON.stringify(state);
+    var b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    var url = location.origin + location.pathname + "#s=" + b64;
+    copyText(url, "Share link copied");
+  }
+
+  /* ---------- init ---------- */
+  function init() {
+    $("yr").textContent = new Date().getFullYear();
+    var loaded = fromHash() || load();
+    if (!loaded || !state.members.length) {
+      state.members = [{ name: "", units: 0, paid: 0 }];
+    }
+    writeInputs();
+    setMode(state.mode);
+    renderMembers();
+    renderResults();
+
+    $("tab-barrel").addEventListener("click", function () { setMode("barrel"); });
+    $("tab-cask").addEventListener("click", function () { setMode("cask"); });
+
+    var all = document.querySelectorAll("input[type=number]");
+    Array.prototype.forEach.call(all, function (el) {
+      el.addEventListener("input", function () { renderResults(); save(); });
+    });
+    $("cur").addEventListener("change", function () {
+      state.currency = $("cur").value;
+      state.currencyManual = true;
+      updateCurrencySymbols();
+      renderResults(); save();
+    });
+
+    $("btn-sample").addEventListener("click", loadSample);
+    $("btn-reset").addEventListener("click", reset);
+    $("btn-add").addEventListener("click", function () {
+      state.members.push({ name: "", units: 0, paid: 0 });
+      renderMembers(); renderResults(); save();
+    });
+    $("btn-even").addEventListener("click", splitEvenly);
+    $("btn-export").addEventListener("click", csv);
+    $("btn-clear-mem").addEventListener("click", function () {
+      state.members = [{ name: "", units: 0, paid: 0 }];
+      renderMembers(); renderResults(); save();
+    });
+    $("btn-copy").addEventListener("click", function () { copyText(summaryText(), "Group summary copied"); });
+    $("btn-share").addEventListener("click", shareLink);
+    $("btn-print").addEventListener("click", function () { window.print(); });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>

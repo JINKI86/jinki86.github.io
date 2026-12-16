@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HammerLog — Privacy Policy</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #141110; color: #f5efe7;
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
+    main { max-width: 720px; margin: 0 auto; padding: 48px 22px 80px; }
+    h1 { font-size: 26px; margin: 0 0 6px; }
+    h2 { font-size: 17px; margin: 32px 0 8px; color: #f4cf94; }
+    p, li { color: #d8cec4; }
+    .muted { color: #a1968c; font-size: 13px; }
+    code { background: #241f1c; padding: 1px 5px; border-radius: 4px; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+    th, td { text-align: left; border-bottom: 1px solid #322b27; padding: 7px 6px; vertical-align: top; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>HammerLog — Privacy Policy</h1>
+  <p class="muted">Last updated: 15 December 2026 · Applies to the HammerLog browser extension, version 1.x</p>
+
+  <p>HammerLog is an auction price log that runs inside your browser. It is built so that your
+  collection data never leaves your computer.</p>
+
+  <h2>What HammerLog stores, and where</h2>
+  <ul>
+    <li>The lots you save (title, price, currency, site, lot number, end date, page URL, the date you saved it)
+      are stored in your browser's extension storage on your own device.</li>
+    <li>Your settings (home currency, display options) are stored the same way.</li>
+    <li>There is no HammerLog account, no server of ours, and no sync. If you uninstall the extension,
+      that data is deleted by the browser.</li>
+  </ul>
+
+  <h2>What HammerLog sends over the network</h2>
+  <table>
+    <tr><th>When</th><th>What is sent</th><th>To whom</th></tr>
+    <tr>
+      <td>Only when you paste a licence key and press Activate, or press it again to re-check</td>
+      <td>The licence key and the product identifier</td>
+      <td>Gumroad's licence verification API (<code>api.gumroad.com</code>), the store that sold you the key</td>
+    </tr>
+  </table>
+  <p>Nothing else is transmitted. The extension has no analytics, no advertising, no crash reporting,
+  no remote code, and it does not read or upload the pages you visit. The licence check is the only
+  network request the extension is capable of making, and it needs a permission you grant at that moment.</p>
+
+  <h2>Permissions, and why</h2>
+  <ul>
+    <li><code>activeTab</code> — so that when you click the toolbar button, HammerLog may read the auction lot
+      page you are looking at and pre-fill the title and hammer price. Access ends when you close the popup.</li>
+    <li><code>scripting</code> — to run that one read-only extraction on the page you just clicked on.</li>
+    <li><code>storage</code> — to keep your log and settings in your browser.</li>
+    <li><code>https://api.gumroad.com/*</code> (optional) — requested only if you choose to activate a licence key.</li>
+  </ul>
+  <p>HammerLog does not request access to all websites, and it does not run on pages you have not clicked it on.</p>
+
+  <h2>Data you control</h2>
+  <ul>
+    <li><b>Delete a lot</b> — the × on any row, or "Delete all lots" in Settings.</li>
+    <li><b>Take your data out</b> — "Export CSV" or "Backup" writes a file to your downloads folder.</li>
+    <li><b>Uninstall</b> — removes the extension and its stored data from the browser.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>HammerLog is not directed at children under 13 and collects no personal information about anyone.</p>
+
+  <h2>Changes</h2>
+  <p>If a future version changes what is stored or sent, the change will be described here and in the
+  extension's store listing before it ships.</p>
+
+  <h2>Contact</h2>
+  <p>Questions or a data request: <b>support@hammerlog.app</b> (replace with the address you publish on the
+  store listing before launch — see README-launch.md §2).</p>
+</main>
+</body>
+</html>
