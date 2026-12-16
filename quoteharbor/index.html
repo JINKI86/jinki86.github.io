@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuoteHarbor — five offline calculators for an import order</title>
+<meta name="description" content="Five browser calculators for people who buy stock overseas: supplier quote comparison, freight quotes by billable weight, landed cost per sellable unit, exchange-rate scenarios and the wholesale price where both margins fit. One file each, offline, no account.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://jinki86.github.io/quoteharbor/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="QuoteHarbor — five calculators for one purchase order">
+<meta property="og:description" content="Supplier quotes, freight, landed cost, exchange rates and margin. Offline HTML tools, $12–$49, no account.">
+<meta property="og:url" content="https://jinki86.github.io/quoteharbor/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "QuoteHarbor calculators",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Import Toolkit (all five)", "url": "https://mistama.gumroad.com/l/quoteharbor-import-toolkit" },
+    { "@type": "ListItem", "position": 2, "name": "Supplier Quote Lab", "url": "https://mistama.gumroad.com/l/quoteharbor-supplier-quote-lab" },
+    { "@type": "ListItem", "position": 3, "name": "Freight Quote Calculator", "url": "https://mistama.gumroad.com/l/quoteharbor-freight-compare" },
+    { "@type": "ListItem", "position": 4, "name": "Landed Cost Calculator", "url": "https://mistama.gumroad.com/l/quoteharbor-landed-cost" },
+    { "@type": "ListItem", "position": 5, "name": "Exchange Rate Scenario Calculator", "url": "https://mistama.gumroad.com/l/quoteharbor-fx-scenarios" },
+    { "@type": "ListItem", "position": 6, "name": "Wholesale & Retail Margin Calculator", "url": "https://mistama.gumroad.com/l/quoteharbor-channel-margins" }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#F3F7F3; --card:#FFFFFF; --line:#D8E5DB;
+    --ink:#15372B; --ink2:#3B564A; --muted:#5E7A6C;
+    --green:#19674D; --green-d:#12453A; --soft:#EAF4ED; --amber:#B4703B;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 var(--sans);
+       -webkit-font-smoothing:antialiased}
+  a{color:var(--green)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  nav{border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:18px;height:60px;font-size:14px;color:var(--muted)}
+  .brand{font-weight:800;letter-spacing:.18em;font-size:12.5px;color:var(--green);text-decoration:none}
+  .nav-in a{color:var(--muted);text-decoration:none}
+  .nav-in a:hover{color:var(--ink)}
+  .sp{flex:1}
+  header.top{padding:56px 0 8px}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:700}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:14px 0 16px;letter-spacing:-.01em}
+  .lede{font-size:18px;color:var(--ink2);max-width:66ch;margin:0}
+  h2{font-family:var(--serif);font-weight:600;font-size:26px;margin:52px 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:66ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+  .card.bundle{border-color:var(--green);background:linear-gradient(180deg,#EAF4ED,#FFFFFF 60%)}
+  .card h3{margin:0 0 8px;font-size:20px;letter-spacing:-.01em}
+  .card p{margin:0 0 12px;color:var(--ink2);font-size:15px}
+  .card ul{margin:0 0 16px;padding-left:18px;color:var(--ink2);font-size:14.5px}
+  .card li{margin:0 0 4px}
+  .price{font-family:var(--serif);font-size:22px;margin:0 0 14px;color:var(--ink)}
+  .price small{font-family:var(--sans);font-size:13px;color:var(--muted)}
+  .row{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:10px 16px;border-radius:9px;border:1px solid var(--line);
+       background:var(--card);color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.primary:hover{background:var(--green-d)}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:8px}
+  .note{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:26px 0 0;font-size:15px;color:var(--ink2)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+  h3.small{font-size:17px;margin:0 0 6px}
+  .cols p,.cols li{color:var(--ink2);font-size:15px}
+  .cols ul{padding-left:18px;margin:0}
+  details.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+  details.q summary{cursor:pointer;font-weight:600}
+  details.q p{margin:10px 0 0;color:var(--ink2);font-size:15px}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 60px;color:var(--muted);font-size:14px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="../">JINKI86.GITHUB.IO</a>
+    <div class="sp"></div>
+    <a href="../">All tools</a>
+    <a href="../moneyflow/">MoneyFlow</a>
+    <a href="../solobiz/">SoloBiz</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">QuoteHarbor · offline browser tools</div>
+  <h1>Five calculators for one purchase order.</h1>
+  <p class="lede">A container of stock is priced in five places: the supplier's quote, the freight quote, the duty and damage on arrival, the exchange rate you end up paying, and the price your buyer will take. QuoteHarbor is one small tool for each. Every one is a single HTML file that runs offline in your browser — no account, no subscription, nothing to install.</p>
+  <div class="row" style="margin-top:24px">
+    <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-import-toolkit" rel="noopener">Get all five for $49</a>
+    <a class="btn" href="#tools">What each one does</a>
+  </div>
+</header>
+
+<section id="tools">
+  <h2>The five tools</h2>
+  <p class="sub">Buy one, or take the set. Everything is priced in US dollars, one time; Gumroad takes the card and any sales tax.</p>
+  <div class="grid">
+    <div class="card bundle">
+      <span class="tag">Bundle</span>
+      <h3>Import Toolkit — all five</h3>
+      <p>The five calculators below in one ZIP, with the quick-start guide for each.</p>
+      <ul>
+        <li>$49 for the set — $73 bought one at a time</li>
+        <li>Same files, same licence as the single tools</li>
+      </ul>
+      <p class="price">$49 <small>one-time · save $24</small></p>
+      <div class="row">
+        <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-import-toolkit" rel="noopener">Buy the set on Gumroad</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Supplier quotes</span>
+      <h3>Supplier Quote Lab</h3>
+      <p>The lowest quoted unit price is not always the lowest landed cost. Compare one product across three sourcing alternatives using your own costs and selling assumptions.</p>
+      <ul>
+        <li>Three supplier quotes, base and downside cases</li>
+        <li>Landed cost per unit, cash exposure, break-even units</li>
+        <li>Target contribution-margin selling price</li>
+        <li>Save and reopen projects as JSON; export CSV or print</li>
+      </ul>
+      <p class="price">$12 <small>one-time</small></p>
+      <div class="row">
+        <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-supplier-quote-lab" rel="noopener">Buy on Gumroad</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Freight</span>
+      <h3>Freight Quote Calculator</h3>
+      <p>Two freight quotes, compared on what actually bills: billable weight, price per kg and flat fees per carrier.</p>
+      <ul>
+        <li>Cartons, dimensions in cm, weight in kg — yours, not a lookup</li>
+        <li>Volumetric divisor you set, so 120 kg and 100 kg on the same ten cartons both show</li>
+        <li>Side-by-side totals and the saving between them</li>
+        <li>CSV export and print</li>
+      </ul>
+      <p class="price">$15 <small>one-time</small></p>
+      <div class="row">
+        <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-freight-compare" rel="noopener">Buy on Gumroad</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Landed cost</span>
+      <h3>Landed Cost Calculator</h3>
+      <p>The cost per unit that survives the shipment: goods, freight, insurance, duty and the units that arrive damaged.</p>
+      <ul>
+        <li>One shipment's full cost over the units you can sell</li>
+        <li>Damaged units raise the cost of the ones that sell</li>
+        <li>Duty rate and customs value are yours to enter — the tool does not look them up</li>
+        <li>CSV export and print</li>
+      </ul>
+      <p class="price">$19 <small>one-time</small></p>
+      <div class="row">
+        <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-landed-cost" rel="noopener">Buy on Gumroad</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Currency</span>
+      <h3>Exchange Rate Scenarios</h3>
+      <p>What a five per cent move in the rate does to the order, before you commit — and where the contribution reaches zero.</p>
+      <ul>
+        <li>Your base rate, plus and minus 5%</li>
+        <li>Contribution at each rate, not just the cost</li>
+        <li>Break-even rate for the order</li>
+        <li>Rates typed in by you; no live data feed</li>
+      </ul>
+      <p class="price">$15 <small>one-time</small></p>
+      <div class="row">
+        <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-fx-scenarios" rel="noopener">Buy on Gumroad</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Margin</span>
+      <h3>Wholesale &amp; Retail Margin</h3>
+      <p>One wholesale price that both sides can live with: your margin, and the retailer's after their fee.</p>
+      <ul>
+        <li>Set a target margin for each side</li>
+        <li>Get the range where both still fit, in cents</li>
+        <li>Tax-exclusive prices, so the numbers match the invoice</li>
+      </ul>
+      <p class="price">$12 <small>one-time</small></p>
+      <div class="row">
+        <a class="btn primary" href="https://mistama.gumroad.com/l/quoteharbor-channel-margins" rel="noopener">Buy on Gumroad</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How these are built</h2>
+  <div class="cols">
+    <div>
+      <h3 class="small">One file, no account</h3>
+      <p>Unzip and open the HTML file in any current browser — desktop recommended, the layout is responsive on a phone. There is no sign-in, no subscription, no spreadsheet software and no server. What you type stays in that browser tab.</p>
+    </div>
+    <div>
+      <h3 class="small">Your numbers, not ours</h3>
+      <p>Nothing is looked up: not tariffs, not customs classifications, not live exchange rates. You enter the rates you were quoted, which is the only version that matches your invoice. Where an example shows numbers, they are labelled illustrative.</p>
+    </div>
+    <div>
+      <h3 class="small">What it is not</h3>
+      <p>It is arithmetic on your inputs, not advice. Cash surplus is not accounting profit, and no sales or margin outcome is guaranteed. It is not a substitute for a customs broker, tax adviser or accountant.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <details class="q"><summary>Do I need Excel or Google Sheets?</summary>
+    <p>No. Each tool is a web page with its own file. If you want the numbers in a spreadsheet afterwards, every tool exports CSV.</p></details>
+  <details class="q"><summary>Can I use it for more than one purchase order?</summary>
+    <p>Yes. The licence covers use inside the business that buys it, for as many orders as you like. Public redistribution or resale is not included.</p></details>
+  <details class="q"><summary>Does it work offline?</summary>
+    <p>Yes, after the file is on your machine. Nothing is sent anywhere, and there is no login to expire.</p></details>
+  <details class="q"><summary>Is there a refund?</summary>
+    <p>30 days, no reason needed. Email <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a> and it goes back through the same payment method.</p></details>
+</section>
+
+<div class="note">Bought one tool and thinking about the rest? The set is $49 for all five, but Gumroad does not credit what you already paid automatically — the single tools are still there if you only need one. If you are unsure which of the five fits your order, email <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a> and describe what you buy; you will get a straight answer about which tool covers it.</div>
+
+<footer>
+  <div>QuoteHarbor is built and sold by Jingi Ma, Seoul, Republic of Korea · <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a></div>
+  <div style="margin-top:6px">© <span id="yr">2026</span> · <a href="../">Other tools</a> · <a href="../privacy/hammerlog.html">Privacy</a></div>
+</footer>
+</div>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>

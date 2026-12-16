@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HammerLog Pro — a private price log for auction lots</title>
+<meta name="description" content="A Chrome extension that saves the auction lot, the hammer price and the date to a log on your own machine, then exports it to CSV. Free for up to 40 lots; $9 unlocks unlimited lots, JSON backup and converted totals.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://jinki86.github.io/hammerlog/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HammerLog Pro — every hammer price, in one log">
+<meta property="og:description" content="Save a lot page in one click: bottle, price, date. CSV export, local storage, no account.">
+<meta property="og:url" content="https://jinki86.github.io/hammerlog/">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "HammerLog Pro licence",
+  "description": "Licence key for the HammerLog Chrome extension: unlimited auction lots, JSON backup and home-currency totals. The extension saves a lot title, price and date from an auction page to a log stored on the user's own machine.",
+  "brand": { "@type": "Brand", "name": "HammerLog" },
+  "offers": {
+    "@type": "Offer",
+    "price": "9.00",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock",
+    "url": "https://mistama.gumroad.com/l/hammerlog-pro"
+  }
+}
+</script>
+<style>
+  :root{
+    --bg:#FCFAF6; --card:#FFFFFF; --line:#E7E0D3;
+    --ink:#171310; --ink2:#3C332B; --muted:#7A6D5F;
+    --amber:#A2681F; --amber-d:#7C4D14; --soft:#F6EFE3;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.62 var(--sans);
+       -webkit-font-smoothing:antialiased}
+  a{color:var(--amber-d)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  nav{border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;gap:18px;height:60px;font-size:14px;color:var(--muted)}
+  .brand{font-weight:800;letter-spacing:.18em;font-size:12.5px;color:var(--amber);text-decoration:none}
+  .nav-in a{color:var(--muted);text-decoration:none}
+  .nav-in a:hover{color:var(--ink)}
+  .sp{flex:1}
+  header.top{padding:56px 0 8px}
+  .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.6vw,46px);line-height:1.1;margin:14px 0 16px;letter-spacing:-.01em}
+  .lede{font-size:18px;color:var(--ink2);max-width:66ch;margin:0}
+  h2{font-family:var(--serif);font-weight:600;font-size:26px;margin:52px 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:66ch}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+  .card h3{margin:0 0 8px;font-size:19px}
+  .card p{margin:0 0 12px;color:var(--ink2);font-size:15px}
+  .step{font-family:var(--serif);font-size:15px;color:var(--amber);font-weight:700;letter-spacing:.08em}
+  .price{font-family:var(--serif);font-size:22px;margin:0 0 14px}
+  .price small{font-family:var(--sans);font-size:13px;color:var(--muted)}
+  .row{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:10px 16px;border-radius:9px;border:1px solid var(--line);
+       background:var(--card);color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:600}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:#fff}
+  .btn.primary:hover{background:var(--amber-d)}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);font-weight:700;margin-bottom:8px}
+  .note{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:26px 0 0;font-size:15px;color:var(--ink2)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+  th{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.y{color:var(--amber-d);font-weight:600}
+  td.n{color:var(--muted)}
+  details.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+  details.q summary{cursor:pointer;font-weight:600}
+  details.q p{margin:10px 0 0;color:var(--ink2);font-size:15px}
+  ol.steps{padding-left:20px;color:var(--ink2)}
+  ol.steps li{margin:0 0 10px}
+  code{background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:14px}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 60px;color:var(--muted);font-size:14px}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="../">JINKI86.GITHUB.IO</a>
+    <div class="sp"></div>
+    <a href="../">All tools</a>
+    <a href="../top3/">Top 3 Only</a>
+    <a href="../quoteharbor/">QuoteHarbor</a>
+  </div>
+</nav>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">HammerLog · Chrome extension</div>
+  <h1>Every hammer price, in one log.</h1>
+  <p class="lede">You watch a lot close, you write the price down somewhere, and three months later you cannot find it. HammerLog is a small Chrome extension that reads the lot you are looking at — bottle, current bid, currency — and saves it to a log on your own machine. Export the log to a spreadsheet whenever you want.</p>
+  <div class="row" style="margin-top:24px">
+    <a class="btn primary" href="https://mistama.gumroad.com/l/hammerlog-pro" rel="noopener">Get the Pro licence — $9</a>
+    <a class="btn" href="#install">How installing works</a>
+  </div>
+</header>
+
+<section>
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">One click</span>
+      <h3>Save the lot you are on</h3>
+      <p>The popup fills in the site, the lot title, the current price and the currency. If the page is one the extension cannot read, you type the price yourself — the log does not care where the number came from.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Your machine</span>
+      <h3>No account, no sync</h3>
+      <p>The log lives in the extension's own storage in your browser. There is no sign-in, no cloud copy and no analytics. The extension asks for storage, the current tab and script access — nothing else.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Spreadsheet</span>
+      <h3>Export to CSV</h3>
+      <p>One button writes the whole log to a CSV that opens in Excel or Google Sheets with dates, sites, lot numbers and prices intact — free, whether or not you buy the licence.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Free and Pro</h2>
+  <p class="sub">The free extension keeps up to 40 lots. The licence key removes the ceiling and adds backup and converted totals.</p>
+  <table>
+    <thead>
+      <tr><th>In the extension</th><th>Free</th><th>Pro — $9 once</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Save a lot: site, title, price, currency, date</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>CSV export for Excel or Sheets</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Lots kept in the log</td><td class="n">Up to 40</td><td class="y">Unlimited</td></tr>
+      <tr><td>JSON backup of the whole log as a file</td><td class="n">—</td><td class="y">Yes</td></tr>
+      <tr><td>Totals converted into your home currency</td><td class="n">—</td><td class="y">Yes</td></tr>
+    </tbody>
+  </table>
+  <div class="note">The licence is a key you paste into the extension's Pro panel and activate once. It is tied to the purchase, not to a subscription: there is no renewal.</div>
+</section>
+
+<section id="install">
+  <h2>How installing works</h2>
+  <ol class="steps">
+    <li>Buy the licence on Gumroad. The download is the HammerLog extension package (<code>hammerlog-1.0.0.zip</code>) plus your key.</li>
+    <li>Unzip it, open <code>chrome://extensions</code> in Chrome or Edge, switch on Developer mode, and choose <em>Load unpacked</em> — pick the unzipped folder. That is the same folder format the Chrome Web Store installs; it is not yet listed there, which is why this step is manual.</li>
+    <li>Open an auction lot, click the H icon, check the price it read, and press <em>Save lot</em>.</li>
+    <li>Paste the licence key under Pro → Activate when you pass 40 lots, or straight away.</li>
+  </ol>
+  <p class="sub" style="margin-top:14px">Works on any auction page, including eBay lots; it was built around whisky and spirits auctions. Chrome 102 or newer. Edge loads the same folder.</p>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <details class="q"><summary>Does it work out buyer's premium and shipping?</summary>
+    <p>No. It logs the hammer price and can show a total converted into your home currency, but premium, tax and shipping are not calculated — those differ per auction house, so the log keeps the number you actually saw.</p></details>
+  <details class="q"><summary>Where is my log stored, and what happens if I reinstall?</summary>
+    <p>In this browser's extension storage, on this machine. A reinstall or removing the extension deletes it, so export a CSV — or take a JSON backup with Pro — before you do either.</p></details>
+  <details class="q"><summary>Can I use the key on two computers?</summary>
+    <p>The key is for one buyer's use of the extension. If you work across two machines, write to <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a> and say so in one line.</p></details>
+  <details class="q"><summary>What does it not collect?</summary>
+    <p>Nothing leaves your browser. There is no account, no analytics and no server of ours; the extension's only network call is the licence check with Gumroad when you activate a key. The <a href="../privacy/hammerlog.html">privacy policy</a> spells that out.</p></details>
+  <details class="q"><summary>Refunds?</summary>
+    <p>30 days, no reason needed — email <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a>.</p></details>
+</section>
+
+<footer>
+  <div>HammerLog is built and sold by Jingi Ma, Seoul, Republic of Korea · <a href="mailto:mistama86@gmail.com">mistama86@gmail.com</a></div>
+  <div style="margin-top:6px">© <span id="yr">2026</span> · <a href="../">Other tools</a> · <a href="../privacy/hammerlog.html">Privacy</a></div>
+</footer>
+</div>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>
