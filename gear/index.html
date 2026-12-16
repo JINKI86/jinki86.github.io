@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Best Desk &amp; Travel Tech Under $50 (2026) — Under50 Gear</title>
+<title>Best Travel Tech Under $50 (2026) — Under50 Gear</title>
 <meta name="description" content="Five travel tech picks under $50, compared on the specs that actually matter: charging wattage, weight, and what each one is bad at. Updated December 2026.">
 <meta name="robots" content="index,follow">
 <meta name="color-scheme" content="light dark">
@@ -352,7 +352,7 @@
 <footer class="site">
   <div class="wrap">
     <div class="foot-grid">
-      <div><b>Under50 Gear</b> · Spec-first picks for travel.<br>Editorial questions and dead links: mistama86@gmail.com</div>
+      <div><b id="foot-brand">Under50 Gear</b> · Spec-first picks for travel.<br>Editorial questions and dead links: mistama86@gmail.com</div>
       <div>Last updated <span id="foot-updated">15 December 2026</span><br>© 2026 · All prices USD</div>
     </div>
   </div>
@@ -830,7 +830,6 @@ function init() {
 
   $("site-name").textContent = CONFIG.siteName;
   $("foot-brand").textContent = CONFIG.siteName;
-  if (isPrototype()) $("prototype-banner").hidden = false;
 
   render();
 }
