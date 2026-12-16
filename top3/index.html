@@ -55,6 +55,8 @@
   h2{font-family:var(--serif);font-weight:600;font-size:26px;margin:52px 0 8px;letter-spacing:-.01em}
   .sub{color:var(--muted);margin:0 0 20px;max-width:66ch}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+  .grid.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media(max-width:720px){.grid.pairs{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
   .card h3{margin:0 0 8px;font-size:19px}
   .card p{margin:0 0 12px;color:var(--ink2);font-size:15px}
@@ -92,7 +94,7 @@
 <header class="top">
   <div class="eyebrow">Top 3 Only · planner PDF</div>
   <h1>Three things. That is the whole day.</h1>
-  <p class="lede">Most planners assume a working memory that will hold thirty tasks. This one holds three. The page asks for three priorities, gives you somewhere to dump everything else, and then asks one question at night: what actually happened. Undated, so a bad week does not leave a hole in the book.</p>
+  <p class="lede">Most planners assume a working memory that will hold thirty tasks. This one holds three. The daily spread asks for three priorities, the dump page holds everything else, and the evening ends with a gentle reset instead of a score. Undated, so a bad week does not leave a hole in the book.</p>
   <div class="row" style="margin-top:24px">
     <a class="btn primary" href="https://mistama.gumroad.com/l/top3-adhd-planner" rel="noopener">Get the planner — $9.99</a>
     <a class="btn" href="#inside">What is inside</a>
@@ -102,21 +104,21 @@
 <section id="inside">
   <h2>What is inside</h2>
   <p class="sub">One PDF, 120 pages, 837 internal links so every page is reachable with a tap on a tablet.</p>
-  <div class="grid">
+  <div class="grid pairs">
     <div class="card">
       <span class="tag">Daily</span>
       <h3>Three priorities, not thirty</h3>
-      <p>A daily spread with room for three things that matter, the time they need, and a line for what got in the way. The rest of the day is not your enemy — it just is not on this page.</p>
+      <p>Each daily spread starts with three Top 3 priorities instead of a thirty-item checklist. When the list is short, the day has somewhere to begin.</p>
     </div>
     <div class="card">
       <span class="tag">Reset</span>
       <h3>Brain dump and next action</h3>
-      <p>Everything rattling around goes on the dump page. Each item gets one decision: do it today, put it on a date, or let it go. That is the whole triage.</p>
+      <p>A Brain Dump page for everything that will not fit in three lines, and a Next Action pass so an item leaves the page with a next step rather than staying on the list.</p>
     </div>
     <div class="card">
       <span class="tag">Evening</span>
       <h3>Energy check and a gentle reset</h3>
-      <p>A two-minute close: how the day actually went, one thing to carry over, and a switch-off. No streak to break, no score to keep.</p>
+      <p>An energy-level check-in and a Gentle Evening Reset close the day without a streak to break or a score to keep.</p>
     </div>
     <div class="card">
       <span class="tag">Navigation</span>
@@ -128,7 +130,7 @@
 
 <section>
   <h2>How people use it</h2>
-  <div class="grid">
+  <div class="grid pairs">
     <div class="card">
       <span class="tag">Tablet</span>
       <h3>In a PDF annotation app</h3>
